@@ -1,0 +1,19 @@
+# Start drive.py at boot. Install:
+#   sed "s/__USER__/$USER/g" car-drive.service | sudo tee /etc/systemd/system/car-drive.service
+#   sudo systemctl enable --now car-drive
+# Logs: journalctl -u car-drive -f
+#
+# Runs as root so it can use GPIO, the gamepad and `shutdown` (on a flat
+# battery) without extra setup. Edit the path if the repo lives elsewhere.
+
+[Unit]
+Description=Charles controller drive
+After=bluetooth.target systemd-udev-settle.service
+
+[Service]
+ExecStart=/usr/bin/python3 -u /home/__USER__/charles/drive.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

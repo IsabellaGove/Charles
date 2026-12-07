@@ -1,0 +1,14 @@
+# Blink the Pi's ACT LED on gamepad input (test the controller without a console). Install:
+#   sed "s/__USER__/$USER/g" pad-blink.service | sudo tee /etc/systemd/system/pad-blink.service
+#   sudo systemctl enable --now pad-blink
+[Unit]
+Description=Blink the ACT LED on gamepad input
+After=bluetooth.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /home/__USER__/charles/pad_blink.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

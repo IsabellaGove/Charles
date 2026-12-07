@@ -1,0 +1,7 @@
+.DS_Store
+.odometer
+__pycache__/
+# Elecrow's files: no licence to republish (build guide, "Flash the display", says where to get them)
+software/display/CrowPanel-*/
+software/display/car_display/EPD*
+software/display/car_display/spi.*
