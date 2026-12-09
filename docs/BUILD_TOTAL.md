@@ -2,7 +2,7 @@
 
 # Charles: Build Guide
 
-![Charles, assembled](images/overview/car.png)
+![Charles, assembled](images/overview/car.png) ![Charles with the lid off](images/open.png)
 
 | Expected performance | |
 |---|---|
@@ -24,14 +24,6 @@
 
 With obstacle stop on, Charles aims to stop 15 cm short of obstacles. Distances are calculated, not measured.
 
-| Drive mode | Speed | Steering | To switch |
-|---|---|---|---|
-| Split arcade (at start-up) | left stick up / down | right stick left / right | SELECT: to tank |
-| Tank | each stick drives its own side | push the sticks differently | SELECT: to triggers |
-| Triggers | RT forward, LT reverse | left stick left / right | SELECT: to split arcade |
-
-**START** arms and disarms (do this first). **B** stops. **LB / RB** lower and raise the top speed.
-
 \* Rough estimate, not measured. Top speed is from the wheels-off-the-ground calibration in drive.py, so expect a little less on the floor.
 
 <div class="pagebreak"></div>
@@ -45,45 +37,47 @@ With obstacle stop on, Charles aims to stop 15 cm short of obstacles. Distances
 | Electronic parts | <span id="toc-parts">1</span> |
 | Overhead view | <span id="toc-overhead">2</span> |
 | Electrical diagram | <span id="toc-diagram">3</span> |
-| How to use this guide | <span id="toc-howto">4</span> |
-| Everything you'll need | <span id="toc-need">5</span> |
-| Wire routing | <span id="toc-routing">6</span> |
-| **Phase 1: Software setup** | **<span id="toc-step-1">8</span>** |
-| &emsp;1. [Set up the Raspberry Pi](#step-1) | <span id="toc-step-1">8</span> |
-| &emsp;2. [Pair the controller](#step-2) | <span id="toc-step-2">9</span> |
-| &emsp;3. [Set up the Pico](#step-3) | <span id="toc-step-3">10</span> |
-| &emsp;4. [Flash the display](#step-4) | <span id="toc-step-4">11</span> |
-| **Phase 2: On the bench** | **<span id="toc-step-5">12</span>** |
-| &emsp;5. [Prepare the base](#step-5) | <span id="toc-step-5">12</span> |
-| &emsp;6. [Battery lead, fuse and switch (on the bench)](#step-6) | <span id="toc-step-6">13</span> |
-| &emsp;7. [Mini560 leads (on the bench)](#step-7) | <span id="toc-step-7">14</span> |
+| Pinouts | <span id="toc-pinouts">4</span> |
+| How to use this guide | <span id="toc-howto">5</span> |
+| Everything you'll need | <span id="toc-need">6</span> |
+| Wire routing | <span id="toc-routing">7</span> |
+| **Phase 1: Software setup** | **<span id="toc-step-1">9</span>** |
+| &emsp;1. [Set up the Raspberry Pi](#step-1) | <span id="toc-step-1">9</span> |
+| &emsp;2. [Pair the controller](#step-2) | <span id="toc-step-2">10</span> |
+| &emsp;3. [Set up the Pico](#step-3) | <span id="toc-step-3">11</span> |
+| &emsp;4. [Flash the display](#step-4) | <span id="toc-step-4">12</span> |
+| **Phase 2: On the bench** | **<span id="toc-step-5">13</span>** |
+| &emsp;5. [Prepare the base](#step-5) | <span id="toc-step-5">13</span> |
+| &emsp;6. [Battery lead, fuse and switch (on the bench)](#step-6) | <span id="toc-step-6">14</span> |
+| &emsp;7. [Mini560 leads (on the bench)](#step-7) | <span id="toc-step-7">15</span> |
 | &emsp;8. [Battery-sense harness (on the bench)](#step-8) | <span id="toc-step-8">16</span> |
-| &emsp;9. [The + splice, red (on the bench)](#step-9) | <span id="toc-step-9">18</span> |
-| &emsp;10. [The − splice, black (on the bench)](#step-10) | <span id="toc-step-10">20</span> |
-| &emsp;11. [Front encoder GND splice (on the bench)](#step-11) | <span id="toc-step-11">21</span> |
-| &emsp;12. [Rear encoder GND splice (on the bench)](#step-12) | <span id="toc-step-12">22</span> |
-| &emsp;13. [Encoder 3V3 splice (on the bench)](#step-13) | <span id="toc-step-13">23</span> |
-| &emsp;14. [Wire the motor drivers, then test the power (on the bench)](#step-14) | <span id="toc-step-14">24</span> |
-| **Phase 3: Into the base** | **<span id="toc-step-15">29</span>** |
-| &emsp;15. [Mount the switch](#step-15) | <span id="toc-step-15">29</span> |
-| &emsp;16. [Motor drivers, Pico and Mini560](#step-16) | <span id="toc-step-16">31</span> |
-| &emsp;17. [Motors and their hold-down ties](#step-17) | <span id="toc-step-17">32</span> |
-| **Phase 4: Wire the Pico** | **<span id="toc-step-18">33</span>** |
-| &emsp;18. [Encoder wires to the Pico](#step-18) | <span id="toc-step-18">33</span> |
-| &emsp;19. [Pico to the motor drivers](#step-19) | <span id="toc-step-19">38</span> |
-| &emsp;20. [Battery sense to the Pico](#step-20) | <span id="toc-step-20">42</span> |
-| **Phase 5: Pi and sensors** | **<span id="toc-step-21">44</span>** |
-| &emsp;21. [Pi 4 and sensors](#step-21) | <span id="toc-step-21">44</span> |
-| &emsp;22. [Sensor cables](#step-22) | <span id="toc-step-22">46</span> |
-| &emsp;23. [ToF XSHUT wires to the Pi](#step-23) | <span id="toc-step-23">48</span> |
-| &emsp;24. [Pi power from the Mini560](#step-24) | <span id="toc-step-24">50</span> |
-| &emsp;25. [Pico USB](#step-25) | <span id="toc-step-25">53</span> |
-| **Phase 6: Finish** | **<span id="toc-step-26">55</span>** |
-| &emsp;26. [Battery](#step-26) | <span id="toc-step-26">55</span> |
-| &emsp;27. [E-paper dashboard](#step-27) | <span id="toc-step-27">57</span> |
-| &emsp;28. [Wheels and bumpers](#step-28) | <span id="toc-step-28">60</span> |
-| &emsp;29. [First power-up](#step-29) | <span id="toc-step-29">61</span> |
-| &emsp;30. [Lid](#step-30) | <span id="toc-step-30">62</span> |
+| &emsp;9. [The + splice, red (on the bench)](#step-9) | <span id="toc-step-9">17</span> |
+| &emsp;10. [The − splice, black (on the bench)](#step-10) | <span id="toc-step-10">19</span> |
+| &emsp;11. [Front encoder GND splice (on the bench)](#step-11) | <span id="toc-step-11">20</span> |
+| &emsp;12. [Rear encoder GND splice (on the bench)](#step-12) | <span id="toc-step-12">21</span> |
+| &emsp;13. [Encoder 3V3 splice (on the bench)](#step-13) | <span id="toc-step-13">22</span> |
+| &emsp;14. [Wire the motor drivers, then test the power (on the bench)](#step-14) | <span id="toc-step-14">23</span> |
+| **Phase 3: Into the base** | **<span id="toc-step-15">28</span>** |
+| &emsp;15. [Mount the switch](#step-15) | <span id="toc-step-15">28</span> |
+| &emsp;16. [Motor drivers, Pico and Mini560](#step-16) | <span id="toc-step-16">30</span> |
+| &emsp;17. [Motors and their hold-down ties](#step-17) | <span id="toc-step-17">31</span> |
+| **Phase 4: Wire the Pico** | **<span id="toc-step-18">32</span>** |
+| &emsp;18. [Encoder wires to the Pico](#step-18) | <span id="toc-step-18">32</span> |
+| &emsp;19. [Pico to the motor drivers](#step-19) | <span id="toc-step-19">37</span> |
+| &emsp;20. [Battery sense to the Pico](#step-20) | <span id="toc-step-20">41</span> |
+| **Phase 5: Pi and sensors** | **<span id="toc-step-21">43</span>** |
+| &emsp;21. [Pi 4 and sensors](#step-21) | <span id="toc-step-21">43</span> |
+| &emsp;22. [Sensor cables](#step-22) | <span id="toc-step-22">44</span> |
+| &emsp;23. [ToF XSHUT wires to the Pi](#step-23) | <span id="toc-step-23">46</span> |
+| &emsp;24. [Pi power from the Mini560](#step-24) | <span id="toc-step-24">48</span> |
+| &emsp;25. [Pico USB](#step-25) | <span id="toc-step-25">50</span> |
+| **Phase 6: Finish** | **<span id="toc-step-26">52</span>** |
+| &emsp;26. [Battery](#step-26) | <span id="toc-step-26">52</span> |
+| &emsp;27. [E-paper dashboard](#step-27) | <span id="toc-step-27">53</span> |
+| &emsp;28. [Wheels and bumpers](#step-28) | <span id="toc-step-28">56</span> |
+| &emsp;29. [First power-up](#step-29) | <span id="toc-step-29">57</span> |
+| &emsp;30. [Lid](#step-30) | <span id="toc-step-30">58</span> |
+| **Driving with the controller** | **<span id="toc-driving">59</span>** |
 
 </div>
 
@@ -126,6 +120,14 @@ Numbers match the electronic parts table. Not shown: 2 (fuse), 11 and 12 (resist
 ![Electrical diagram with part labels](images/overview/diagram.png)
 
 </div>
+
+## Pinouts
+
+![Raspberry Pi Pico pinout](images/pinout/pico.png)
+
+![Raspberry Pi 4 header pinout](images/pinout/pi.png)
+
+<div class="pagebreak"></div>
 
 ## How to use this guide
 
@@ -212,6 +214,7 @@ The electronic parts are in *Electronic parts* above; this is everything else. W
 | display_tray.stl | PLA or PETG | 1 |
 | Self-tapping screws | M2.5 x 6 | 4 |
 | USB-C to USB-A cable | about 30 cm | 1 |
+| USB-C magnetic adapter | carries data (display end) | 1 |
 
 | Tools | Size / type |  |
 |---|---|---|
@@ -291,8 +294,8 @@ A few rules that keep it reliable:
 5. On the computer, in a terminal, go to the `charles` folder and copy the Pi's programs across: `tar -C software/pi -czf - . | ssh <user>@charles.local 'mkdir -p charles && tar -xzf - -C charles'`. Answer `yes` if asked to trust the host, then give your password.
 6. Log in: `ssh <user>@charles.local`.
 7. Update the package list: `sudo apt update`.
-8. Install what `drive.py` needs: `sudo apt install -y python3-serial python3-gpiozero python3-lgpio python3-evdev python3-smbus python3-pip i2c-tools bluez`.
-9. Install the distance sensor driver: `sudo pip3 install --break-system-packages adafruit-circuitpython-vl53l1x`.
+8. Install what `drive.py` needs: `sudo apt install -y python3-serial python3-gpiozero python3-lgpio python3-evdev python3-smbus python3-pip python3-dev i2c-tools bluez`.
+9. Install the distance sensor driver: `sudo pip3 install --break-system-packages adafruit-circuitpython-vl53l1x "Adafruit-Blinka-Raspberry-Pi-PWM>=1.0.2" "rpi_ws281x>=4.0.0"`.
 10. Turn on I2C for the sensors: `sudo raspi-config nonint do_i2c 0`.
 11. **Test:** `cd ~/charles`, then `python3 drive.py --list` runs without an error.
 
@@ -434,6 +437,8 @@ A few rules that keep it reliable:
 - **Why 7.5 A:** we had a 6 A switch, and behind a 10 A fuse it could overheat before the fuse blew. If the fuse blows, find the cause; don't fit a bigger one.
 - Solder both lugs now: once the rear-left motor is in (step 17), they're 6 mm from it.
 
+<div class="tight">
+
 ## <a id="step-7"></a>Step 7 - Mini560 leads (on the bench)
 
 *Phase 2 of 6: On the bench*
@@ -464,6 +469,10 @@ A few rules that keep it reliable:
 
 - Everything on the Mini560 is soldered now, while it's loose and easy to reach.
 - The input leads end in the + and - splices (steps 9 and 10); the output leads plug onto the Pi (step 24).
+
+</div>
+
+<div class="tight">
 
 ## <a id="step-8"></a>Step 8 - Battery-sense harness (on the bench)
 
@@ -498,6 +507,8 @@ A few rules that keep it reliable:
 
 - **What it's for:** the Pico measures the battery so `drive.py` can warn you and shut down before the LiPo runs flat. A Pico pin takes only 0-3.3 V and the battery is 9.9-12.6 V, so the two resistors scale it down to battery x 10 / 57: 12.6 V reads as 2.2 V.
 - Every joint is a *lap joint*: the two ends side by side, overlapping about 8 mm and pointing opposite ways. Nothing sticks out sideways, so each tube slides straight over its joint. That's why the tubes go on first.
+
+</div>
 
 ## <a id="step-9"></a>Step 9 - The + splice, red (on the bench)
 
@@ -577,7 +588,7 @@ A few rules that keep it reliable:
 **Do this:**
 
 1. Flag each cable by its plug with the motor it'll go on: **FL**, **FR**, **RL**, **RR** (front left, front right, rear left, rear right). The cables are all alike, so the flag decides it.
-2. Check each front cable's yellow and green wires reach at least 29 cm from the plug. If they're shorter, extend each wire with a male-female jumper.
+2. Check each front cable's yellow and green wires reach at least 26 cm from the plug. If they're shorter, extend each wire with a male-female jumper.
 3. If the cable ends are bare or in a housing, solder or crimp a female Dupont socket onto each yellow and green wire.
 4. Cut both jumpers in half. Strip 5 mm off three of the cut ends; keep the fourth half spare.
 5. Cut the black wires of FL and FR to the lengths in the picture, measured from the plug (27 and 28 cm).
@@ -684,7 +695,7 @@ A few rules that keep it reliable:
 2. Screw the R VB+ and R VB- leads into the rear MDD3A's VB+ and VB- terminals, and the F leads into the front one's. Tug each one.
 3. Find each cable's two motor leads: the outer pins of its plug, usually red (M+) and white (M-). Check against the pin labels on your motor's encoder board.
 4. Screw each motor lead into its driver terminal as in the table: FL and FR to the front MDD3A, RL and RR to the rear one. Tug each one.
-5. Plug five jumpers onto each MDD3A's input header: M1A, M1B, GND, M2A, M2B. Flag each jumper's free end with the Pico pin it goes to: front **6, 7, 8, 9, 10**, rear **21, 22, 23, 24, 25**, in that order.
+5. Plug five jumpers onto each MDD3A's input header: M1A, M1B, GND, M2A, M2B. Flag each jumper's free end with the Pico pin it goes to: front **21, 22, 23, 24, 11**, rear **6, 7, 8, 9, 10**, in that order.
 6. **Test:** lay everything on a dry, non-metal surface with no bare end touching another: keep the Mini560's two output sockets apart. Plug the LiPo into the pigtail and switch on. Both MDD3A power LEDs light.
 7. **Test:** measure across the Mini560's two output sockets, red + and black -: 5.0-5.1 V.
 8. Switch off and unplug the LiPo.
@@ -937,14 +948,14 @@ A few rules that keep it reliable:
 
 | # | From | To | Wire |
 |---|---|---|---|
-| 1 | front left motor, yellow (A) | Pico GP10 [14] | in the motor's cable |
-| 2 | front left motor, green (B) | Pico GP11 [15] | in the motor's cable |
-| 3 | rear left motor, yellow (A) | Pico GP15 [20] | in the motor's cable |
-| 4 | rear left motor, green (B) | Pico GP14 [19] | in the motor's cable |
-| 5 | front right motor, yellow (A) | Pico GP1 [2] | in the motor's cable |
-| 6 | front right motor, green (B) | Pico GP0 [1] | in the motor's cable |
-| 7 | rear right motor, yellow (A) | Pico GP27 [32] | in the motor's cable |
-| 8 | rear right motor, green (B) | Pico GP28 [34] | in the motor's cable |
+| 1 | front left motor, yellow (A) | Pico GP1 [2] | in the motor's cable |
+| 2 | front left motor, green (B) | Pico GP0 [1] | in the motor's cable |
+| 3 | rear left motor, yellow (A) | Pico GP10 [14] | in the motor's cable |
+| 4 | rear left motor, green (B) | Pico GP11 [15] | in the motor's cable |
+| 5 | front right motor, yellow (A) | Pico GP27 [32] | in the motor's cable |
+| 6 | front right motor, green (B) | Pico GP28 [34] | in the motor's cable |
+| 7 | rear right motor, yellow (A) | Pico GP15 [20] | in the motor's cable |
+| 8 | rear right motor, green (B) | Pico GP14 [19] | in the motor's cable |
 | 9 | front left motor, black (GND) | front GND splice | in the motor's cable |
 | 10 | front right motor, black (GND) | front GND splice | in the motor's cable |
 | 11 | rear left motor, black (GND) | rear GND splice | in the motor's cable |
@@ -977,7 +988,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 1](images/wires/12_enc_FL_A.png)
 
 1. Front left motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP10, pin 14: **make it now**
+2. Pico GP1, pin 2: **make it now**
 
 </div>
 
@@ -988,7 +999,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 2](images/wires/13_enc_FL_B.png)
 
 1. Front left motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP11, pin 15: **make it now**
+2. Pico GP0, pin 1: **make it now**
 
 </div>
 
@@ -999,7 +1010,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 3](images/wires/14_enc_RL_A.png)
 
 1. Rear left motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP15, pin 20: **make it now**
+2. Pico GP10, pin 14: **make it now**
 
 </div>
 
@@ -1010,7 +1021,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 4](images/wires/15_enc_RL_B.png)
 
 1. Rear left motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP14, pin 19: **make it now**
+2. Pico GP11, pin 15: **make it now**
 
 </div>
 
@@ -1025,7 +1036,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 5](images/wires/16_enc_FR_A.png)
 
 1. Front right motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP1, pin 2: **make it now**
+2. Pico GP27, pin 32: **make it now**
 
 </div>
 
@@ -1036,7 +1047,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 6](images/wires/17_enc_FR_B.png)
 
 1. Front right motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP0, pin 1: **make it now**
+2. Pico GP28, pin 34: **make it now**
 
 </div>
 
@@ -1047,7 +1058,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 7](images/wires/18_enc_RR_A.png)
 
 1. Rear right motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP27, pin 32: **make it now**
+2. Pico GP15, pin 20: **make it now**
 
 </div>
 
@@ -1058,7 +1069,7 @@ A few rules that keep it reliable:
 ![Step 18, wire 8](images/wires/19_enc_RR_B.png)
 
 1. Rear right motor: its cable's plug in the encoder socket: already done in step 17
-2. Pico GP28, pin 34: **make it now**
+2. Pico GP14, pin 19: **make it now**
 
 </div>
 
@@ -1123,49 +1134,50 @@ A few rules that keep it reliable:
 
 | # | From | To | Wire |
 |---|---|---|---|
-| 1 | Pico GP4 [6] | front MDD3A header M1A | female-female jumper, **30 cm (route needs 22 cm)** |
-| 2 | Pico GP5 [7] | front MDD3A header M1B | female-female jumper, **30 cm (route needs 23 cm)** |
-| 3 | Pico GND [8] | front MDD3A header GND | female-female jumper, **30 cm (route needs 23 cm)** |
-| 4 | Pico GP6 [9] | front MDD3A header M2A | female-female jumper, **30 cm (route needs 24 cm)** |
-| 5 | Pico GP7 [10] | front MDD3A header M2B | female-female jumper, **30 cm (route needs 24 cm)** |
-| 6 | Pico GP16 [21] | rear MDD3A header M1A | female-female jumper, **30 cm (route needs 29 cm)** |
-| 7 | Pico GP17 [22] | rear MDD3A header M1B | female-female jumper, **30 cm (route needs 29 cm)** |
-| 8 | Pico GND [23] | rear MDD3A header GND | female-female jumper, **30 cm (route needs 28 cm)** |
-| 9 | Pico GP18 [24] | rear MDD3A header M2A | female-female jumper, **30 cm (route needs 28 cm)** |
-| 10 | Pico GP19 [25] | rear MDD3A header M2B | female-female jumper, **30 cm (route needs 27 cm)** |
+| 1 | Pico GP16 [21] | front MDD3A header M1A | female-female jumper, **30 cm (route needs 28 cm)** |
+| 2 | Pico GP17 [22] | front MDD3A header M1B | female-female jumper, **30 cm (route needs 28 cm)** |
+| 3 | Pico GND [23] | front MDD3A header GND | female-female jumper, **30 cm (route needs 28 cm)** |
+| 4 | Pico GP18 [24] | front MDD3A header M2A | female-female jumper, **30 cm (route needs 28 cm)** |
+| 5 | Pico GP8 [11] | front MDD3A header M2B | female-female jumper, **30 cm (route needs 25 cm)** |
+| 6 | Pico GP4 [6] | rear MDD3A header M1A | female-female jumper, **30 cm (route needs 23 cm)** |
+| 7 | Pico GP5 [7] | rear MDD3A header M1B | female-female jumper, **30 cm (route needs 23 cm)** |
+| 8 | Pico GND [8] | rear MDD3A header GND | female-female jumper, **30 cm (route needs 23 cm)** |
+| 9 | Pico GP6 [9] | rear MDD3A header M2A | female-female jumper, **30 cm (route needs 23 cm)** |
+| 10 | Pico GP7 [10] | rear MDD3A header M2B | female-female jumper, **30 cm (route needs 23 cm)** |
 
 **Do this:**
 
-1. Plug each jumper's free end onto the Pico pin on its flag, one at a time, as on the following pages: front driver 6-10, rear driver 21-25.
+1. Plug each jumper's free end onto the Pico pin on its flag, one at a time, as on the following pages: front driver 21-24 and 11, rear driver 6-10.
 
 **Notes:**
 
-- Each driver's five pins are side by side on the Pico, so its five jumpers can share one 5-pin housing if you have them.
+- The rear driver's five pins are side by side on the Pico, so its jumpers can share one 5-pin housing if you have them. The front driver's first four can share a 4-pin one.
+- The front driver's M2B uses pin 11 because pin 25 on our Pico gave no signal, even with a new jumper. Pin 25 stays empty.
 
 <div class="wiresheet">
 
 <div class="wire">
 
-### Step 19, wire 1 of 10: Driver control: Pico GP4 to the front MDD3A's M1A
+### Step 19, wire 1 of 10: Driver control: Pico GP16 to the front MDD3A's M1A
 
 ![Step 19, wire 1](images/wires/23_ctl_F_M1A.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 22 cm
+**Length:** a 30 cm female-female jumper; the route needs 28 cm
 
-1. Pico GP4, pin 6: **make it now**
+1. Pico GP16, pin 21: **make it now**
 2. Front MDD3A input header, M1A: already done in step 14
 
 </div>
 
 <div class="wire">
 
-### Step 19, wire 2 of 10: Driver control: Pico GP5 to the front MDD3A's M1B
+### Step 19, wire 2 of 10: Driver control: Pico GP17 to the front MDD3A's M1B
 
 ![Step 19, wire 2](images/wires/24_ctl_F_M1B.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 23 cm
+**Length:** a 30 cm female-female jumper; the route needs 28 cm
 
-1. Pico GP5, pin 7: **make it now**
+1. Pico GP17, pin 22: **make it now**
 2. Front MDD3A input header, M1B: already done in step 14
 
 </div>
@@ -1176,22 +1188,22 @@ A few rules that keep it reliable:
 
 ![Step 19, wire 3](images/wires/25_ctl_F_GND.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 23 cm
+**Length:** a 30 cm female-female jumper; the route needs 28 cm
 
-1. Pico GND, pin 8: **make it now**
+1. Pico GND, pin 23: **make it now**
 2. Front MDD3A input header, GND: already done in step 14
 
 </div>
 
 <div class="wire">
 
-### Step 19, wire 4 of 10: Driver control: Pico GP6 to the front MDD3A's M2A
+### Step 19, wire 4 of 10: Driver control: Pico GP18 to the front MDD3A's M2A
 
 ![Step 19, wire 4](images/wires/26_ctl_F_M2A.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 24 cm
+**Length:** a 30 cm female-female jumper; the route needs 28 cm
 
-1. Pico GP6, pin 9: **make it now**
+1. Pico GP18, pin 24: **make it now**
 2. Front MDD3A input header, M2A: already done in step 14
 
 </div>
@@ -1202,39 +1214,39 @@ A few rules that keep it reliable:
 
 <div class="wire">
 
-### Step 19, wire 5 of 10: Driver control: Pico GP7 to the front MDD3A's M2B
+### Step 19, wire 5 of 10: Driver control: Pico GP8 to the front MDD3A's M2B
 
 ![Step 19, wire 5](images/wires/27_ctl_F_M2B.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 24 cm
+**Length:** a 30 cm female-female jumper; the route needs 25 cm
 
-1. Pico GP7, pin 10: **make it now**
+1. Pico GP8, pin 11: **make it now**
 2. Front MDD3A input header, M2B: already done in step 14
 
 </div>
 
 <div class="wire">
 
-### Step 19, wire 6 of 10: Driver control: Pico GP16 to the rear MDD3A's M1A
+### Step 19, wire 6 of 10: Driver control: Pico GP4 to the rear MDD3A's M1A
 
 ![Step 19, wire 6](images/wires/28_ctl_R_M1A.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 29 cm
+**Length:** a 30 cm female-female jumper; the route needs 23 cm
 
-1. Pico GP16, pin 21: **make it now**
+1. Pico GP4, pin 6: **make it now**
 2. Rear MDD3A input header, M1A: already done in step 14
 
 </div>
 
 <div class="wire">
 
-### Step 19, wire 7 of 10: Driver control: Pico GP17 to the rear MDD3A's M1B
+### Step 19, wire 7 of 10: Driver control: Pico GP5 to the rear MDD3A's M1B
 
 ![Step 19, wire 7](images/wires/29_ctl_R_M1B.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 29 cm
+**Length:** a 30 cm female-female jumper; the route needs 23 cm
 
-1. Pico GP17, pin 22: **make it now**
+1. Pico GP5, pin 7: **make it now**
 2. Rear MDD3A input header, M1B: already done in step 14
 
 </div>
@@ -1245,9 +1257,9 @@ A few rules that keep it reliable:
 
 ![Step 19, wire 8](images/wires/30_ctl_R_GND.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 28 cm
+**Length:** a 30 cm female-female jumper; the route needs 23 cm
 
-1. Pico GND, pin 23: **make it now**
+1. Pico GND, pin 8: **make it now**
 2. Rear MDD3A input header, GND: already done in step 14
 
 </div>
@@ -1258,26 +1270,26 @@ A few rules that keep it reliable:
 
 <div class="wire">
 
-### Step 19, wire 9 of 10: Driver control: Pico GP18 to the rear MDD3A's M2A
+### Step 19, wire 9 of 10: Driver control: Pico GP6 to the rear MDD3A's M2A
 
 ![Step 19, wire 9](images/wires/31_ctl_R_M2A.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 28 cm
+**Length:** a 30 cm female-female jumper; the route needs 23 cm
 
-1. Pico GP18, pin 24: **make it now**
+1. Pico GP6, pin 9: **make it now**
 2. Rear MDD3A input header, M2A: already done in step 14
 
 </div>
 
 <div class="wire">
 
-### Step 19, wire 10 of 10: Driver control: Pico GP19 to the rear MDD3A's M2B
+### Step 19, wire 10 of 10: Driver control: Pico GP7 to the rear MDD3A's M2B
 
 ![Step 19, wire 10](images/wires/32_ctl_R_M2B.png)
 
-**Length:** a 30 cm female-female jumper; the route needs 27 cm
+**Length:** a 30 cm female-female jumper; the route needs 23 cm
 
-1. Pico GP19, pin 25: **make it now**
+1. Pico GP7, pin 10: **make it now**
 2. Rear MDD3A input header, M2B: already done in step 14
 
 </div>
@@ -1516,6 +1528,8 @@ A few rules that keep it reliable:
 
 </div>
 
+<div class="tight">
+
 ## <a id="step-24"></a>Step 24 - Pi power from the Mini560
 
 *Phase 5 of 6: Pi and sensors*
@@ -1550,6 +1564,8 @@ A few rules that keep it reliable:
 **Notes:**
 
 - Pin 1 (boxed in the enlarged header) is at the end of the header away from the USB ports, on the inner row. Even pins are on the outer row, along the board's edge: pin 4 is the second pin along that row and pin 6 the third.
+
+</div>
 
 <div class="wiresheet">
 
@@ -1663,19 +1679,20 @@ A few rules that keep it reliable:
 - the printed lid (`shell.stl`), upside down on the bench
 - 4x M2.5 x 6 self-tapping screws
 - USB-C to USB-A cable, about 30 cm
+- USB-C magnetic adapter, one that carries data as well as power
 
 **Connections** (the numbers match the picture):
 
 | # | From | To | Wire |
 |---|---|---|---|
-| 1 | dashboard USB-C (on its lower long edge) | Pi USB 3 port (blue) | USB-C to USB-A cable, about 30 cm |
+| 1 | dashboard USB-C (on its lower long edge) | Pi USB 3 port (blue) | USB-C to USB-A cable, about 30 cm, with a magnetic adapter at the display |
 
 **Do this:**
 
 1. Press the display into the tray, screen up, with its USB-C edge toward the middle of the car, away from the lid's right-hand wall.
 2. Offer the tray up to the four posts under the lid, the screen going into the roof opening. The screen's face ends up flush with the lid's top.
 3. Screw the tray to the posts with the four screws, from underneath.
-4. Plug the cable into the display. Leave its other end loose: it goes into one of the Pi's blue USB 3 ports when the lid goes on (step 30).
+4. Push one half of the magnetic adapter into the display's USB-C port and the other onto the cable's USB-C end, then click them together. Leave the cable's other end loose until step 30.
 
 **Notes:**
 
@@ -1693,7 +1710,7 @@ A few rules that keep it reliable:
 
 ![Step 27, wire 1](images/wires/43_usb_disp.png)
 
-1. Dashboard USB-C: **make it now**
+1. Dashboard USB-C, through the magnetic adapter: **make it now**
 2. Pi USB 3 port (blue): **make it now**
 
 </div>
@@ -1773,12 +1790,76 @@ A few rules that keep it reliable:
 **Do this:**
 
 1. Glue a magnet into each of the lid's corner pockets, poles chosen so each pulls toward the base's magnet below it. Check each one pulls before the glue sets.
-2. Plug the display's cable into one of the Pi's blue USB 3 ports, with the lid held beside the car, and tuck the slack under the lid.
+2. Plug the display cable's USB-A end into one of the Pi's blue USB 3 ports. With the lid held beside the car, click the magnetic adapter together and tuck the slack under the lid.
 3. Lower the lid on: the skirts round the corner bosses locate it.
 
 **Notes:**
 
-- Lift the lid off at one end to charge the battery. Unplug the dashboard's cable first.
+- Lift the lid off at one end to charge the battery. The magnetic adapter lets the dashboard's cable come apart, so the lid comes right off with nothing to unplug.
+
+<div class="pagebreak"></div>
+
+## Driving with the controller
+
+Press **HOME** to wake and connect the controller. Charles starts **disarmed**: nothing moves until you
+press **START**.
+
+![The controller's buttons and what they do](images/controller.png)
+
+| Button | What it does |
+|---|---|
+| START | arm / disarm |
+| B | stop and disarm at once. **Held for 3 seconds, it shuts the Pi down** |
+| SELECT | next drive mode: split arcade, tank, triggers, then split arcade again |
+| LB / RB | lower / raise the top speed: 0.5, 1.0 (at start-up), 1.5, 2.0 m/s |
+| X | obstacle stop on / off (on at start-up) |
+| A | heading hold on / off (on at start-up) |
+
+Let go of the sticks and triggers before changing mode. The further you push, the faster it goes.
+
+<div class="pagebreak"></div>
+
+## Drive modes
+
+### Split arcade (at start-up)
+
+One thumb for speed, the other for steering.
+
+| To | Do this |
+|---|---|
+| go forward / backward | left stick up / down |
+| turn while moving | right stick left / right |
+| spin on the spot | right stick left / right, left stick centred |
+
+### Tank
+
+Each stick drives the two wheels on its own side.
+
+| To | Do this |
+|---|---|
+| go forward / backward | both sticks up / down, equally |
+| curve | push one stick further than the other: it curves away from that side |
+| spin on the spot | one stick up, the other down |
+| pivot round one side's wheels | move only the other side's stick |
+
+### Triggers
+
+Drive it like a racing game.
+
+| To | Do this |
+|---|---|
+| go forward | squeeze RT |
+| go backward | squeeze LT |
+| turn | left stick left / right |
+| spin on the spot | left stick left / right, no trigger |
+
+### What Charles does by itself
+
+- **Obstacle stop** slows it and stops it short of things ahead, or behind when reversing. You can still turn.
+- **Heading hold** keeps it straight while you aren't steering.
+- It disarms after a crash or roll-over, and stops if the controller drops out. Press START to carry on.
+- A stalled wheel has its power cut until you let go of the stick.
+- On a low battery it warns you, then slows down, then stops and shuts the Pi down.
 
 ---
 
