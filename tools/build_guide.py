@@ -21,7 +21,9 @@ import tempfile
 
 from PIL import Image
 
+import controller
 import electronics_data as ed
+import pinouts
 import wiring_diagram as wd
 import wire_pages as wp
 from render_images import STAGE_DIR, STAGES, caption
@@ -1160,6 +1162,7 @@ def contents(nums):
 
     md = ['<div class="toc">', "", "## Contents", "", "| Phase and step | Page |", "|---|--:|"]
     for key, title in (("parts", "Electronic parts"), ("overhead", "Overhead view"), ("diagram", "Electrical diagram"),
+                       ("pinouts", "Pinouts"),
                        ("howto", "How to use this guide"), ("need", "Everything you'll need"), ("routing", "Wire routing")):
         md.append(f"| {title} | {page(key)} |")
     for k, (name, _) in PHASES.items():
@@ -1167,6 +1170,7 @@ def contents(nums):
         md.append(f"| **Phase {k}: {name}** | **{page(f'step-{first}')}** |")
         md += [f"| &emsp;{nums[s['id']]}. [{s['title']}](#step-{nums[s['id']]}) | {page('step-' + str(nums[s['id']]))} |"
                for s in BUILD if s["phase"] == k]
+    md.append(f"| **Driving with the controller** | **{page('driving')}** |")
     return "\n".join(md + ["", "</div>", ""])
 
 
@@ -1174,17 +1178,12 @@ def overview_pages(nums):
     """The opening pages: Charles and the expected figures, the electronic parts, then the numbered
     overhead view and diagram (made by electronics_pdf.py)."""
     brk = ['<div class="pagebreak"></div>', ""]
-    md = ['<div class="front">', "", "# Charles: Build Guide", "", "![Charles, assembled](images/overview/car.png)", "",
+    md = ['<div class="front">', "", "# Charles: Build Guide", "", "![Charles, assembled](images/overview/car.png) ![Charles with the lid off](images/open.png)", "",
           "| Expected performance | |", "|---|---|"]
     md += [f"| {a} | {b} |".replace("*", "\\*") for a, b in ed.PERFORMANCE]
     md += ["", "| Speed | Stopping distance | Braking starts at |", "|---|---|---|"]
     md += [f"| {a} | {b} | {c} |" for a, b, c in ed.STOPPING]
     md += ["", ed.STOPPING_NOTE]
-    md += ["", "| Drive mode | Speed | Steering | To switch |", "|---|---|---|---|",
-           "| Split arcade (at start-up) | left stick up / down | right stick left / right | SELECT: to tank |",
-           "| Tank | each stick drives its own side | push the sticks differently | SELECT: to triggers |",
-           "| Triggers | RT forward, LT reverse | left stick left / right | SELECT: to split arcade |",
-           "", "**START** arms and disarms (do this first). **B** stops. **LB / RB** lower and raise the top speed."]
     md += ["", "\\" + ed.ESTIMATE_NOTE, ""] + brk + [contents(nums), "</div>", ""]
     md += ["## Electronic parts", "", "| No. | Part | Size / type | Qty | What it is used for |",
            "|---|---|---|---|---|"]
@@ -1194,7 +1193,77 @@ def overview_pages(nums):
                  "Numbers match the electronic parts table. " + ed.OVERHEAD_NOTE, ""]
     md += ['<div class="wide">', "", "## Electrical diagram", "",
            "![Electrical diagram with part labels](images/overview/diagram.png)", "", "</div>", ""]
+    md += ["## Pinouts", "", "![Raspberry Pi Pico pinout](images/pinout/pico.png)", "",
+           "![Raspberry Pi 4 header pinout](images/pinout/pi.png)", ""] + brk
     return "\n".join(md)
+
+
+DRIVING = """## Driving with the controller
+
+Press **HOME** to wake and connect the controller. Charles starts **disarmed**: nothing moves until you
+press **START**.
+
+![The controller's buttons and what they do](images/controller.png)
+
+| Button | What it does |
+|---|---|
+| START | arm / disarm |
+| B | stop and disarm at once. **Held for 3 seconds, it shuts the Pi down** |
+| SELECT | next drive mode: split arcade, tank, triggers, then split arcade again |
+| LB / RB | lower / raise the top speed: 0.5, 1.0 (at start-up), 1.5, 2.0 m/s |
+| X | obstacle stop on / off (on at start-up) |
+| A | heading hold on / off (on at start-up) |
+
+Let go of the sticks and triggers before changing mode. The further you push, the faster it goes.
+
+<div class="pagebreak"></div>
+
+## Drive modes
+
+### Split arcade (at start-up)
+
+One thumb for speed, the other for steering.
+
+| To | Do this |
+|---|---|
+| go forward / backward | left stick up / down |
+| turn while moving | right stick left / right |
+| spin on the spot | right stick left / right, left stick centred |
+
+### Tank
+
+Each stick drives the two wheels on its own side.
+
+| To | Do this |
+|---|---|
+| go forward / backward | both sticks up / down, equally |
+| curve | push one stick further than the other: it curves away from that side |
+| spin on the spot | one stick up, the other down |
+| pivot round one side's wheels | move only the other side's stick |
+
+### Triggers
+
+Drive it like a racing game.
+
+| To | Do this |
+|---|---|
+| go forward | squeeze RT |
+| go backward | squeeze LT |
+| turn | left stick left / right |
+| spin on the spot | left stick left / right, no trigger |
+
+### What Charles does by itself
+
+- **Obstacle stop** slows it and stops it short of things ahead, or behind when reversing. You can still turn.
+- **Heading hold** keeps it straight while you aren't steering.
+- It disarms after a crash or roll-over, and stops if the controller drops out. Press START to carry on.
+- A stalled wheel has its power cut until you let go of the stick.
+- On a low battery it warns you, then slows down, then stops and shuts the Pi down.
+"""
+
+
+# steps set a little closer in the PDF, which would otherwise run a few lines onto a second page
+TIGHT = {"mini_bench", "div_bench", "pi_power"}
 
 
 def main(make_wire_pictures=True):
@@ -1205,6 +1274,8 @@ def main(make_wire_pictures=True):
     mini560_leads(os.path.join(IMG_DIR, "mini560_leads.png"))
     splice_steps(os.path.join(IMG_DIR, "splice_steps.png"))
     splice_pictures(IMG_DIR)
+    pinouts.make_all()
+    controller.make_all()
     base = wd.render_scene().convert("RGBA")
     flat = {frozenset(): base}
 
@@ -1249,6 +1320,8 @@ def main(make_wire_pictures=True):
 
     for n, s in enumerate(BUILD, 1):
         assert s.get("need") and s.get("do"), f"step {s['id']} needs `need` and `do`"
+        if s["id"] in TIGHT:
+            md += ['<div class="tight">', ""]
         md += [f'## <a id="step-{n}"></a>Step {n} - {s["title"]}', "",       # anchor inside: it can't strand on a page
                f"*Phase {s['phase']} of {len(PHASES)}: {PHASES[s['phase']][0]}*", ""]
         figs = [s["figure"]] if isinstance(s.get("figure"), str) else list(s.get("figure", []))
@@ -1287,7 +1360,10 @@ def main(make_wire_pictures=True):
         md += ["**Do this:**", ""] + [f"{i}. {number(x, nums)}" for i, x in enumerate(s["do"], 1)] + [""]
         if s.get("notes"):
             md += ["**Notes:**", ""] + [f"- {number(x, nums)}" for x in s["notes"]] + [""]
+        if s["id"] in TIGHT:
+            md += ["</div>", ""]
         md += [TOTAL_ONLY[0], *wire_pages_md(n, s, nums), TOTAL_ONLY[1]]
+    md += ['<div class="pagebreak"></div>', "", DRIVING]
     md += ["---", "", "*Generated by `python3 tools/build_guide.py` (the 3D pictures by `python3 tools/render_images.py`); "
            "edit the text there, not here.*", ""]
     text = "\n".join(md)
@@ -1326,7 +1402,7 @@ def print_pdf(doc, pdf, total=0):
 
 
 SECTIONS = {"parts": "Electronic parts", "overhead": "Overhead view", "diagram": "Electrical diagram",
-            "howto": "How to use this guide", "need": "Everything you'll need", "routing": "Wire routing"}
+            "howto": "How to use this guide", "need": "Everything you'll need", "routing": "Wire routing", "pinouts": "Pinouts", "driving": "Driving with the controller"}
 
 
 def page_numbers(pdf):
