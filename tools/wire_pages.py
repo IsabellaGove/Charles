@@ -166,7 +166,7 @@ for m, b, (plus, minus) in [("FL", "F", ("M2A", "M2B")), ("FR", "F", ("M1B", "M1
           [(p, f"{MOTOR_NAME[m].capitalize()} motor: its cable's plug in the encoder socket", "motors"),
            (q, f"{'Front' if b == 'F' else 'Rear'} MDD3A, {t} terminal", "drivers_w")])
 
-for m, a, bb in [("FL", 14, 15), ("RL", 20, 19), ("FR", 2, 1), ("RR", 32, 34)]:
+for m, a, bb in [("FL", 2, 1), ("RL", 14, 15), ("FR", 32, 34), ("RR", 20, 19)]:
     for wire, pn, col, cname in [("A", a, YELLOW, "yellow"), ("B", bb, GREEN, "green")]:
         gp = {14: "GP10", 15: "GP11", 20: "GP15", 19: "GP14", 2: "GP1", 1: "GP0", 32: "GP27", 34: "GP28"}[pn]
         W(f"enc_{m}_{wire}", f"Encoder {wire}: {MOTOR_NAME[m]} motor, {cname}, to the Pico", "enc_sig",
@@ -187,10 +187,10 @@ W("vcc", "Encoder VCC: all four motors, spliced, to Pico 3V3(OUT) pin 36", "enc_
   [(plug(m, "VCC"), f"{MOTOR_NAME[m].capitalize()} motor's plug (blue wire)", "motors") for m in MOTOR]
   + [(VS, "3V3 splice, onto half a jumper", "enc_3v3"), (pico(36), "Pico 3V3(OUT), pin 36", "enc_sig")])
 
-for b, pins in (("F", [6, 7, 8, 9, 10]), ("R", [21, 22, 23, 24, 25])):
+for b, pins in (("F", [21, 22, 23, 24, 11]), ("R", [6, 7, 8, 9, 10])):
     for k, (pn, name) in enumerate(zip(pins, ["M1A", "M1B", "GND", "M2A", "M2B"])):
         h = hdr(b, name)
-        gp = {6: "GP4", 7: "GP5", 8: "GND", 9: "GP6", 10: "GP7", 21: "GP16", 22: "GP17", 23: "GND", 24: "GP18", 25: "GP19"}[pn]
+        gp = {6: "GP4", 7: "GP5", 8: "GND", 9: "GP6", 10: "GP7", 11: "GP8", 21: "GP16", 22: "GP17", 23: "GND", 24: "GP18"}[pn]
         side = 1 if b == "F" else -1
         route = [h, (side * 2.5 + (k - 2) * 0.4, h[1]), (side * 1 + (k - 2) * 0.4, 40), (0, 23)] + A_REAR[2:] + to_pico(pn)
         W(f"ctl_{b}_{name}", f"Driver control: Pico {gp} to the {'front' if b == 'F' else 'rear'} MDD3A's {name}", "control",
@@ -240,7 +240,7 @@ W("usb_pico", "USB: the Pico to the Pi", "usb",
   [(PICO_USB, "Pico micro-USB (right-angle plug)", "usb"), (PI_USB_IN, "Pi USB port, the pair nearest the middle", "usb")])
 W("usb_disp", "USB: the dashboard to the Pi", "display",
   [(USB, CABLE, [DISP_USB, (-8, -62), (-28, -55), PI_USB3])],
-  [(DISP_USB, "Dashboard USB-C", "display"), (PI_USB3, "Pi USB 3 port (blue)", "display")], display=True)
+  [(DISP_USB, "Dashboard USB-C, through the magnetic adapter", "display"), (PI_USB3, "Pi USB 3 port (blue)", "display")], display=True)
 
 
 # ---------- Pictures ----------

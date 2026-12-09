@@ -107,9 +107,9 @@ BUILD = [
              "Log in: `ssh <user>@charles.local`.",
              "Update the package list: `sudo apt update`.",
              "Install what `drive.py` needs: `sudo apt install -y python3-serial python3-gpiozero "
-             "python3-lgpio python3-evdev python3-smbus python3-pip i2c-tools bluez`.",
+             "python3-lgpio python3-evdev python3-smbus python3-pip python3-dev i2c-tools bluez`.",
              "Install the distance sensor driver: `sudo pip3 install --break-system-packages "
-             "adafruit-circuitpython-vl53l1x`.",
+             "adafruit-circuitpython-vl53l1x \"Adafruit-Blinka-Raspberry-Pi-PWM>=1.0.2\" \"rpi_ws281x>=4.0.0\"`.",
              "Turn on I2C for the sensors: `sudo raspi-config nonint do_i2c 0`.",
              "**Test:** `cd ~/charles`, then `python3 drive.py --list` runs without an error."],
          notes=["Wherever this guide says `<user>`, type the username you chose.",
@@ -373,7 +373,7 @@ BUILD = [
              "Screw each motor lead into its driver terminal as in the table: FL and FR to the front MDD3A, RL "
              "and RR to the rear one. Tug each one.",
              "Plug five jumpers onto each MDD3A's input header: M1A, M1B, GND, M2A, M2B. Flag each jumper's "
-             "free end with the Pico pin it goes to: front **6, 7, 8, 9, 10**, rear **21, 22, 23, 24, 25**, "
+             "free end with the Pico pin it goes to: front **21, 22, 23, 24, 11**, rear **6, 7, 8, 9, 10**, "
              "in that order.",
              "**Test:** lay everything on a dry, non-metal surface with no bare end touching another: keep the "
              "Mini560's two output sockets apart. Plug the LiPo into the pigtail and switch on. Both MDD3A "
@@ -459,9 +459,11 @@ BUILD = [
     dict(id="control", title="Pico to the motor drivers", wire="control", phase=4,
          need=["the ten flagged jumpers on the drivers' headers (step [[drivers_w]])"],
          do=["Plug each jumper's free end onto the Pico pin on its flag, one at a time<!--total-->, as on the following "
-             "pages<!--/total-->: front driver 6-10, rear driver 21-25."],
-         notes=["Each driver's five pins are side by side on the Pico, so its five jumpers can share one "
-                "5-pin housing if you have them."]),
+             "pages<!--/total-->: front driver 21-24 and 11, rear driver 6-10."],
+         notes=["The rear driver's five pins are side by side on the Pico, so its jumpers can share one 5-pin "
+                "housing if you have them. The front driver's first four can share a 4-pin one.",
+                "The front driver's M2B uses pin 11 because pin 25 on our Pico gave no signal, even with a new "
+                "jumper. Pin 25 stays empty."]),
 
     dict(id="divider", title="Battery sense to the Pico", wire="divider", phase=4,
          need=["the battery-sense harness's two leads (step [[div_bench]])", "3S LiPo, multimeter"],
@@ -575,13 +577,14 @@ BUILD = [
                "`display_tray.stl`, printed",
                "the printed lid (`shell.stl`), upside down on the bench",
                "4x M2.5 x 6 self-tapping screws",
-               "USB-C to USB-A cable, about 30 cm"],
+               "USB-C to USB-A cable, about 30 cm",
+               "USB-C magnetic adapter, one that carries data as well as power"],
          do=["Press the display into the tray, screen up, with its USB-C edge toward the middle of the car, away from the lid's right-hand wall.",
              "Offer the tray up to the four posts under the lid, the screen going into the roof opening. "
              "The screen's face ends up flush with the lid's top.",
              "Screw the tray to the posts with the four screws, from underneath.",
-             "Plug the cable into the display. Leave its other end loose: it goes into one of the Pi's blue "
-             "USB 3 ports when the lid goes on (step [[shell]])."],
+             "Push one half of the magnetic adapter into the display's USB-C port and the other onto the cable's "
+             "USB-C end, then click them together. Leave the cable's other end loose until step [[shell]]."],
          notes=["The screen is uncovered: nothing protects it from a knock or a finger.",
                 "The Pico uses the USB pair nearest the middle; the dashboard goes in the blue pair.",
                 "The cable powers the display and carries the numbers from `drive.py`.",
@@ -642,10 +645,11 @@ BUILD = [
                "CA glue"],
          do=["Glue a magnet into each of the lid's corner pockets, poles chosen so each pulls toward the "
              "base's magnet below it. Check each one pulls before the glue sets.",
-             "Plug the display's cable into one of the Pi's blue USB 3 ports, with the "
-             "lid held beside the car, and tuck the slack under the lid.",
+             "Plug the display cable's USB-A end into one of the Pi's blue USB 3 ports. With the lid held beside "
+             "the car, click the magnetic adapter together and tuck the slack under the lid.",
              "Lower the lid on: the skirts round the corner bosses locate it."],
-         notes=["Lift the lid off at one end to charge the battery. Unplug the dashboard's cable first."]),
+         notes=["Lift the lid off at one end to charge the battery. The magnetic adapter lets the dashboard's "
+                "cable come apart, so the lid comes right off with nothing to unplug."]),
 ]
 
 
@@ -735,6 +739,7 @@ PARTS = [
         ("display_tray.stl", "PLA or PETG", "1"),
         ("Self-tapping screws", "M2.5 x 6", "4"),
         ("USB-C to USB-A cable", "about 30 cm", "1"),
+        ("USB-C magnetic adapter", "carries data (display end)", "1"),
     ]),
     ("Tools", [
         ("Soldering iron", "60 W or more, chisel tip", ""),

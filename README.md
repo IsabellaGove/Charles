@@ -93,6 +93,7 @@ You also need a soldering iron, a multimeter, a 3D printer with a 220 x 220 mm b
 | 2.13" e-paper display with ESP32-S3 (Elecrow CrowPanel, DIE01021S, 122 x 250) | 1 | also sold unbranded, e.g. [Amazon](https://www.amazon.com/dp/B0GQZFJR6X) |
 | M2.5 x 6 mm self-tapping screws | 4 | the tray onto the lid's posts |
 | USB-C to USB-A cable, about 30 cm | 1 | a right-angle USB-A end makes a neater run |
+| USB-C magnetic adapter | 1 | at the display, so the lid lifts straight off; it must carry data, not only power |
 
 Before ordering:
 
