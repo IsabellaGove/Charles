@@ -35,7 +35,7 @@ The MPU-6050 keeps it on a straight line while the steering is centred
 (heading hold), and disarms it after a crash or a roll-over. The controller
 rumbles on arm, on warnings and on faults. If the e-paper dashboard
 (software/display/) is plugged into a USB port, it shows the battery, trip and total
-distance, top and average speed and any warning, updated every few seconds.
+distance, top and average speed and any warning, updated about once a second.
 
 Needs: python3-serial, python3-gpiozero, python3-lgpio, python3-evdev,
 python3-smbus and adafruit-circuitpython-vl53l1x. See the
@@ -100,7 +100,7 @@ BATT_LIMP_V = 3.4      # per cell: top speed held at the lowest limit
 BATT_EMPTY_V = 3.3     # per cell: motors off after 10 s below it, Pi shuts down after 30 s
 HOLD_B_S = 3           # hold B this long to shut the Pi down
 
-DASH_PERIOD_S = 2.0    # e-paper dashboard: one stats line this often (it redraws at most every 5 s)
+DASH_PERIOD_S = 1.0    # e-paper dashboard: one stats line this often (it redraws at most once a second)
 MOVING_MPS = 0.05      # faster than this counts as moving, for the average speed
 ODO_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".odometer")   # total distance, m
 # resting LiPo volts per cell -> percent (under load it reads lower)
@@ -884,7 +884,7 @@ def drive_cmd(base, tof, imu, dash=None):
             warn_dash(text)
         top_speed = max(top_speed, abs(base.speed()))
         trip.update(base, dt, now)
-        show(now, "ARMED" if armed else "READY")
+        show(now, "ARMED" if armed else "READY", force=bool(pressed))
 
         if armed and now >= next_status and sys.stdout.isatty():
             next_status = now + 0.5
