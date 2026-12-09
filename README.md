@@ -6,6 +6,10 @@ Under the lid are a Raspberry Pi 4 that makes the decisions, a Raspberry Pi Pico
 
 The design, code and documentation were all generated with Claude, then refined over many iterations until the car did what we wanted ([more on that](#made-with-claude)).
 
+<img src="docs/images/photos/build4.jpeg" width="420" alt="Charles with the lid on, the dashboard showing battery and distance">
+
+*Our Charles, still under construction: one motor was bad, and we're waiting on a replacement.*
+
 ![Charles with the lid off (3D render): battery in the middle, motors in the corners, electronics around them](docs/images/open.png)
 
 ## Why this exists
@@ -36,6 +40,8 @@ Checking, measuring and fixing things is part of the learning.
 ## Build it
 
 **Follow the [build guide](docs/BUILD.md)** ([PDF](docs/BUILD.pdf)). It goes from a blank SD card to the first drive, one step at a time, with a picture for each stage of fitting and wiring. If you'd like to see every wire on its own, use the [longer version](docs/BUILD_TOTAL.md) ([PDF](docs/BUILD_TOTAL.pdf)).
+
+The guide also has pinouts for the Pi and Pico, and ends with how to drive with the controller.
 
 | Skill | Where you practise it |
 |---|---|
@@ -139,6 +145,17 @@ The car protects itself too:
 - On a low battery it warns you, then slows down, then stops the motors and shuts the Pi down.
 
 If X doesn't toggle the obstacle stop but Y does, swap `BTN_X` and `BTN_Y` in `drive.py`. The controller may not rumble, depending on its driver; everything else works the same.
+
+## Troubleshooting
+
+Run these on the Pi, in `~/charles`, with the **wheels off the ground**. If Charles starts driving at boot, stop that first with `sudo systemctl stop car-drive`.
+
+| Problem | Run | What it shows |
+|---|---|---|
+| The wrong wheel turns, or its count doesn't change | `python3 wheel_check.py` | drives one wheel at a time and shows which encoders count. Fix mismatches in `MOTOR_PINS` and `ENCODER_PINS` in [`main.py`](software/pico/main.py), or move the wires |
+| A wheel runs backwards | `python3 drive.py --test` | works out `MOTOR_INVERT`, `ENCODER_FLIP` and `FULL_CPS` for `drive.py` |
+| Wheels surge back and forth | `python3 speed_test.py` | holds a steady speed and prints what each wheel does |
+| A motor won't turn one way | `python3 pico_motor.py 0 400`, then `0 -400` | drives one channel each way until Ctrl+C: 0 front left, 1 rear left, 2 front right, 3 rear right |
 
 ## What's where
 
