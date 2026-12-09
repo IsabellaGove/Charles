@@ -37,16 +37,17 @@ VERSION = 1
 
 # MDD3A inputs, (A, B) per motor. Front board: M1 = front right, M2 = front left.
 # Rear board: M1 = rear left, M2 = rear right.
-MOTOR_PINS = [(6, 7),       # FL: front MDD3A M2A [9], M2B [10]
-              (16, 17),     # RL: rear MDD3A M1A [21], M1B [22]
-              (4, 5),       # FR: front MDD3A M1A [6], M1B [7]
-              (18, 19)]     # RR: rear MDD3A M2A [24], M2B [25]
-# GND [8] -> front MDD3A GND, GND [23] -> rear MDD3A GND
+# Front M2B is on GP8 [11] because GP19 [25] gave no signal on our Pico, even with a new jumper.
+MOTOR_PINS = [(18, 8),      # FL: front MDD3A M2A [24], M2B [11]
+              (4, 5),       # RL: rear MDD3A M1A [6], M1B [7]
+              (16, 17),     # FR: front MDD3A M1A [21], M1B [22]
+              (6, 7)]       # RR: rear MDD3A M2A [9], M2B [10]
+# GND [23] -> front MDD3A GND, GND [8] -> rear MDD3A GND
 # Encoder (A, B) per motor. Encoder GND: front pair spliced to GND [13], rear pair to GND [38]; VCC all spliced to 3V3(OUT) [36]
-ENCODER_PINS = [(10, 11),   # FL [14, 15]
-                (15, 14),   # RL [20, 19]
-                (1, 0),     # FR [2, 1]
-                (27, 28)]   # RR [32, 34]
+ENCODER_PINS = [(1, 0),     # FL [2, 1]
+                (10, 11),   # RL [14, 15]
+                (27, 28),   # FR [32, 34]
+                (15, 14)]   # RR [20, 19]
 BATTERY_ADC = 26            # [31] via 47k from battery + (after the switch), 10k to GND [28]
 BATTERY_DIVIDER = (47 + 10) / 10
 
@@ -95,6 +96,11 @@ def quadrature():
 
 MASK = 0xFFFFFFFF
 
+# assembled once: handing exec() text makes it assemble on every call, too slow for the loop
+READ_X = rp2.asm_pio_encode("in_(x, 32)", 0)
+READ_Y = rp2.asm_pio_encode("in_(y, 32)", 0)
+PUSH = rp2.asm_pio_encode("push()", 0)
+
 
 class Encoder:
     def __init__(self, sm_id, pin_a, pin_b):
@@ -103,14 +109,14 @@ class Encoder:
         self.sm = rp2.StateMachine(sm_id, quadrature, in_base=a, jmp_pin=b)
         self.sm.active(1)
 
-    def _reg(self, name):
-        self.sm.exec("in_(%s, 32)" % name)
-        self.sm.exec("push()")
+    def _reg(self, read):
+        self.sm.exec(read)
+        self.sm.exec(PUSH)
         return self.sm.get()
 
     def count(self):
-        fwd = (-self._reg("x")) & MASK
-        back = (-self._reg("y")) & MASK
+        fwd = (-self._reg(READ_X)) & MASK
+        back = (-self._reg(READ_Y)) & MASK
         return fwd - back
 
 
@@ -156,6 +162,8 @@ class Controller:
         self.total = [0] * WHEELS
         self.history = [[0] * (SPEED_WINDOW + 1) for _ in range(WHEELS)]
         self.speed = [0.0] * WHEELS
+        now_us = time.ticks_us()    # when each history entry was taken
+        self.times = [time.ticks_add(now_us, (k - SPEED_WINDOW) * LOOP_MS * 1000) for k in range(SPEED_WINDOW + 1)]
         self.speed_hist = [[0.0] * (SPEED_WINDOW + 1) for _ in range(WHEELS)]
         self.stall_ms = [0] * WHEELS
         self.reversed_ms = [0] * WHEELS
@@ -222,12 +230,17 @@ class Controller:
         volts = self.battery()
         full_now = self.full_cps * max(6.0, min(13.0, volts)) / 12.0
         counts = self.counts()
+        self.times.pop(0)
+        self.times.append(time.ticks_us())
+        # real times, not LOOP_MS: a late loop must not read as a fast wheel
+        dt = time.ticks_diff(self.times[-1], self.times[-2]) / 1000000
+        window = time.ticks_diff(self.times[-1], self.times[0]) / 1000000
         ms = int(dt * 1000)
         for i in range(WHEELS):
             h = self.history[i]
             h.pop(0)
             h.append(counts[i])
-            self.speed[i] = (h[-1] - h[0]) / (dt * SPEED_WINDOW)
+            self.speed[i] = (h[-1] - h[0]) / window
             sh = self.speed_hist[i]
             sh.pop(0)
             sh.append(self.speed[i])

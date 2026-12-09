@@ -21,7 +21,9 @@ import tempfile
 
 from PIL import Image
 
+import controller
 import electronics_data as ed
+import pinouts
 import wiring_diagram as wd
 import wire_pages as wp
 from render_images import STAGE_DIR, STAGES, caption
@@ -107,9 +109,9 @@ BUILD = [
              "Log in: `ssh <user>@charles.local`.",
              "Update the package list: `sudo apt update`.",
              "Install what `drive.py` needs: `sudo apt install -y python3-serial python3-gpiozero "
-             "python3-lgpio python3-evdev python3-smbus python3-pip i2c-tools bluez`.",
+             "python3-lgpio python3-evdev python3-smbus python3-pip python3-dev i2c-tools bluez`.",
              "Install the distance sensor driver: `sudo pip3 install --break-system-packages "
-             "adafruit-circuitpython-vl53l1x`.",
+             "adafruit-circuitpython-vl53l1x \"Adafruit-Blinka-Raspberry-Pi-PWM>=1.0.2\" \"rpi_ws281x>=4.0.0\"`.",
              "Turn on I2C for the sensors: `sudo raspi-config nonint do_i2c 0`.",
              "**Test:** `cd ~/charles`, then `python3 drive.py --list` runs without an error."],
          notes=["Wherever this guide says `<user>`, type the username you chose.",
@@ -373,7 +375,7 @@ BUILD = [
              "Screw each motor lead into its driver terminal as in the table: FL and FR to the front MDD3A, RL "
              "and RR to the rear one. Tug each one.",
              "Plug five jumpers onto each MDD3A's input header: M1A, M1B, GND, M2A, M2B. Flag each jumper's "
-             "free end with the Pico pin it goes to: front **6, 7, 8, 9, 10**, rear **21, 22, 23, 24, 25**, "
+             "free end with the Pico pin it goes to: front **21, 22, 23, 24, 11**, rear **6, 7, 8, 9, 10**, "
              "in that order.",
              "**Test:** lay everything on a dry, non-metal surface with no bare end touching another: keep the "
              "Mini560's two output sockets apart. Plug the LiPo into the pigtail and switch on. Both MDD3A "
@@ -459,9 +461,11 @@ BUILD = [
     dict(id="control", title="Pico to the motor drivers", wire="control", phase=4,
          need=["the ten flagged jumpers on the drivers' headers (step [[drivers_w]])"],
          do=["Plug each jumper's free end onto the Pico pin on its flag, one at a time<!--total-->, as on the following "
-             "pages<!--/total-->: front driver 6-10, rear driver 21-25."],
-         notes=["Each driver's five pins are side by side on the Pico, so its five jumpers can share one "
-                "5-pin housing if you have them."]),
+             "pages<!--/total-->: front driver 21-24 and 11, rear driver 6-10."],
+         notes=["The rear driver's five pins are side by side on the Pico, so its jumpers can share one 5-pin "
+                "housing if you have them. The front driver's first four can share a 4-pin one.",
+                "The front driver's M2B uses pin 11 because pin 25 on our Pico gave no signal, even with a new "
+                "jumper. Pin 25 stays empty."]),
 
     dict(id="divider", title="Battery sense to the Pico", wire="divider", phase=4,
          need=["the battery-sense harness's two leads (step [[div_bench]])", "3S LiPo, multimeter"],
@@ -575,13 +579,14 @@ BUILD = [
                "`display_tray.stl`, printed",
                "the printed lid (`shell.stl`), upside down on the bench",
                "4x M2.5 x 6 self-tapping screws",
-               "USB-C to USB-A cable, about 30 cm"],
+               "USB-C to USB-A cable, about 30 cm",
+               "USB-C magnetic adapter, one that carries data as well as power"],
          do=["Press the display into the tray, screen up, with its USB-C edge toward the middle of the car, away from the lid's right-hand wall.",
              "Offer the tray up to the four posts under the lid, the screen going into the roof opening. "
              "The screen's face ends up flush with the lid's top.",
              "Screw the tray to the posts with the four screws, from underneath.",
-             "Plug the cable into the display. Leave its other end loose: it goes into one of the Pi's blue "
-             "USB 3 ports when the lid goes on (step [[shell]])."],
+             "Push one half of the magnetic adapter into the display's USB-C port and the other onto the cable's "
+             "USB-C end, then click them together. Leave the cable's other end loose until step [[shell]]."],
          notes=["The screen is uncovered: nothing protects it from a knock or a finger.",
                 "The Pico uses the USB pair nearest the middle; the dashboard goes in the blue pair.",
                 "The cable powers the display and carries the numbers from `drive.py`.",
@@ -642,10 +647,11 @@ BUILD = [
                "CA glue"],
          do=["Glue a magnet into each of the lid's corner pockets, poles chosen so each pulls toward the "
              "base's magnet below it. Check each one pulls before the glue sets.",
-             "Plug the display's cable into one of the Pi's blue USB 3 ports, with the "
-             "lid held beside the car, and tuck the slack under the lid.",
+             "Plug the display cable's USB-A end into one of the Pi's blue USB 3 ports. With the lid held beside "
+             "the car, click the magnetic adapter together and tuck the slack under the lid.",
              "Lower the lid on: the skirts round the corner bosses locate it."],
-         notes=["Lift the lid off at one end to charge the battery. Unplug the dashboard's cable first."]),
+         notes=["Lift the lid off at one end to charge the battery. The magnetic adapter lets the dashboard's "
+                "cable come apart, so the lid comes right off with nothing to unplug."]),
 ]
 
 
@@ -735,6 +741,7 @@ PARTS = [
         ("display_tray.stl", "PLA or PETG", "1"),
         ("Self-tapping screws", "M2.5 x 6", "4"),
         ("USB-C to USB-A cable", "about 30 cm", "1"),
+        ("USB-C magnetic adapter", "carries data (display end)", "1"),
     ]),
     ("Tools", [
         ("Soldering iron", "60 W or more, chisel tip", ""),
@@ -1155,6 +1162,7 @@ def contents(nums):
 
     md = ['<div class="toc">', "", "## Contents", "", "| Phase and step | Page |", "|---|--:|"]
     for key, title in (("parts", "Electronic parts"), ("overhead", "Overhead view"), ("diagram", "Electrical diagram"),
+                       ("pinouts", "Pinouts"),
                        ("howto", "How to use this guide"), ("need", "Everything you'll need"), ("routing", "Wire routing")):
         md.append(f"| {title} | {page(key)} |")
     for k, (name, _) in PHASES.items():
@@ -1162,6 +1170,7 @@ def contents(nums):
         md.append(f"| **Phase {k}: {name}** | **{page(f'step-{first}')}** |")
         md += [f"| &emsp;{nums[s['id']]}. [{s['title']}](#step-{nums[s['id']]}) | {page('step-' + str(nums[s['id']]))} |"
                for s in BUILD if s["phase"] == k]
+    md.append(f"| **Driving with the controller** | **{page('driving')}** |")
     return "\n".join(md + ["", "</div>", ""])
 
 
@@ -1169,17 +1178,12 @@ def overview_pages(nums):
     """The opening pages: Charles and the expected figures, the electronic parts, then the numbered
     overhead view and diagram (made by electronics_pdf.py)."""
     brk = ['<div class="pagebreak"></div>', ""]
-    md = ['<div class="front">', "", "# Charles: Build Guide", "", "![Charles, assembled](images/overview/car.png)", "",
+    md = ['<div class="front">', "", "# Charles: Build Guide", "", "![Charles, assembled](images/overview/car.png) ![Charles with the lid off](images/open.png)", "",
           "| Expected performance | |", "|---|---|"]
     md += [f"| {a} | {b} |".replace("*", "\\*") for a, b in ed.PERFORMANCE]
     md += ["", "| Speed | Stopping distance | Braking starts at |", "|---|---|---|"]
     md += [f"| {a} | {b} | {c} |" for a, b, c in ed.STOPPING]
     md += ["", ed.STOPPING_NOTE]
-    md += ["", "| Drive mode | Speed | Steering | To switch |", "|---|---|---|---|",
-           "| Split arcade (at start-up) | left stick up / down | right stick left / right | SELECT: to tank |",
-           "| Tank | each stick drives its own side | push the sticks differently | SELECT: to triggers |",
-           "| Triggers | RT forward, LT reverse | left stick left / right | SELECT: to split arcade |",
-           "", "**START** arms and disarms (do this first). **B** stops. **LB / RB** lower and raise the top speed."]
     md += ["", "\\" + ed.ESTIMATE_NOTE, ""] + brk + [contents(nums), "</div>", ""]
     md += ["## Electronic parts", "", "| No. | Part | Size / type | Qty | What it is used for |",
            "|---|---|---|---|---|"]
@@ -1189,7 +1193,77 @@ def overview_pages(nums):
                  "Numbers match the electronic parts table. " + ed.OVERHEAD_NOTE, ""]
     md += ['<div class="wide">', "", "## Electrical diagram", "",
            "![Electrical diagram with part labels](images/overview/diagram.png)", "", "</div>", ""]
+    md += ["## Pinouts", "", "![Raspberry Pi Pico pinout](images/pinout/pico.png)", "",
+           "![Raspberry Pi 4 header pinout](images/pinout/pi.png)", ""] + brk
     return "\n".join(md)
+
+
+DRIVING = """## Driving with the controller
+
+Press **HOME** to wake and connect the controller. Charles starts **disarmed**: nothing moves until you
+press **START**.
+
+![The controller's buttons and what they do](images/controller.png)
+
+| Button | What it does |
+|---|---|
+| START | arm / disarm |
+| B | stop and disarm at once. **Held for 3 seconds, it shuts the Pi down** |
+| SELECT | next drive mode: split arcade, tank, triggers, then split arcade again |
+| LB / RB | lower / raise the top speed: 0.5, 1.0 (at start-up), 1.5, 2.0 m/s |
+| X | obstacle stop on / off (on at start-up) |
+| A | heading hold on / off (on at start-up) |
+
+Let go of the sticks and triggers before changing mode. The further you push, the faster it goes.
+
+<div class="pagebreak"></div>
+
+## Drive modes
+
+### Split arcade (at start-up)
+
+One thumb for speed, the other for steering.
+
+| To | Do this |
+|---|---|
+| go forward / backward | left stick up / down |
+| turn while moving | right stick left / right |
+| spin on the spot | right stick left / right, left stick centred |
+
+### Tank
+
+Each stick drives the two wheels on its own side.
+
+| To | Do this |
+|---|---|
+| go forward / backward | both sticks up / down, equally |
+| curve | push one stick further than the other: it curves away from that side |
+| spin on the spot | one stick up, the other down |
+| pivot round one side's wheels | move only the other side's stick |
+
+### Triggers
+
+Drive it like a racing game.
+
+| To | Do this |
+|---|---|
+| go forward | squeeze RT |
+| go backward | squeeze LT |
+| turn | left stick left / right |
+| spin on the spot | left stick left / right, no trigger |
+
+### What Charles does by itself
+
+- **Obstacle stop** slows it and stops it short of things ahead, or behind when reversing. You can still turn.
+- **Heading hold** keeps it straight while you aren't steering.
+- It disarms after a crash or roll-over, and stops if the controller drops out. Press START to carry on.
+- A stalled wheel has its power cut until you let go of the stick.
+- On a low battery it warns you, then slows down, then stops and shuts the Pi down.
+"""
+
+
+# steps set a little closer in the PDF, which would otherwise run a few lines onto a second page
+TIGHT = {"mini_bench", "div_bench", "pi_power"}
 
 
 def main(make_wire_pictures=True):
@@ -1200,6 +1274,8 @@ def main(make_wire_pictures=True):
     mini560_leads(os.path.join(IMG_DIR, "mini560_leads.png"))
     splice_steps(os.path.join(IMG_DIR, "splice_steps.png"))
     splice_pictures(IMG_DIR)
+    pinouts.make_all()
+    controller.make_all()
     base = wd.render_scene().convert("RGBA")
     flat = {frozenset(): base}
 
@@ -1244,6 +1320,8 @@ def main(make_wire_pictures=True):
 
     for n, s in enumerate(BUILD, 1):
         assert s.get("need") and s.get("do"), f"step {s['id']} needs `need` and `do`"
+        if s["id"] in TIGHT:
+            md += ['<div class="tight">', ""]
         md += [f'## <a id="step-{n}"></a>Step {n} - {s["title"]}', "",       # anchor inside: it can't strand on a page
                f"*Phase {s['phase']} of {len(PHASES)}: {PHASES[s['phase']][0]}*", ""]
         figs = [s["figure"]] if isinstance(s.get("figure"), str) else list(s.get("figure", []))
@@ -1282,7 +1360,10 @@ def main(make_wire_pictures=True):
         md += ["**Do this:**", ""] + [f"{i}. {number(x, nums)}" for i, x in enumerate(s["do"], 1)] + [""]
         if s.get("notes"):
             md += ["**Notes:**", ""] + [f"- {number(x, nums)}" for x in s["notes"]] + [""]
+        if s["id"] in TIGHT:
+            md += ["</div>", ""]
         md += [TOTAL_ONLY[0], *wire_pages_md(n, s, nums), TOTAL_ONLY[1]]
+    md += ['<div class="pagebreak"></div>', "", DRIVING]
     md += ["---", "", "*Generated by `python3 tools/build_guide.py` (the 3D pictures by `python3 tools/render_images.py`); "
            "edit the text there, not here.*", ""]
     text = "\n".join(md)
@@ -1321,7 +1402,7 @@ def print_pdf(doc, pdf, total=0):
 
 
 SECTIONS = {"parts": "Electronic parts", "overhead": "Overhead view", "diagram": "Electrical diagram",
-            "howto": "How to use this guide", "need": "Everything you'll need", "routing": "Wire routing"}
+            "howto": "How to use this guide", "need": "Everything you'll need", "routing": "Wire routing", "pinouts": "Pinouts", "driving": "Driving with the controller"}
 
 
 def page_numbers(pdf):

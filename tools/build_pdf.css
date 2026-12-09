@@ -25,6 +25,10 @@ h1, h2, h3, p:has(> strong:only-child) { break-after: avoid; }
 /* the whole-car pictures print full width; their labels are sized for it */
 img[src$="layout.png"], img[src$="wire_runs.png"], img[src$="wiring.png"] { width: 100%; max-height: none; }
 .pagebreak { break-after: page; }
+/* a little smaller, so the last lines of these steps don't spill onto a page of their own */
+img[src$="wiring/control.png"] { max-height: 66mm; }
+img[src$="assembly/pi_sensors.png"], img[src$="wiring/pi_power.png"], img[src$="assembly/battery.png"] { max-height: 70mm; }
+img[src*="images/pinout/"] { width: 100%; max-height: 104mm; object-fit: contain; }
 /* the title and contents pages: no footer, and not counted */
 .front { page: front; }
 @page front { counter-increment: numbered 0; @bottom-center { content: none; } @bottom-left { content: none; } }
@@ -35,7 +39,9 @@ img[src$="layout.png"], img[src$="wire_runs.png"], img[src$="wiring.png"] { widt
 .toc th:last-child, .toc td:last-child { width: 12mm; text-align: right; }
 .toc tr:has(strong) td { background: #e4e8ee; }
 /* the opening pages */
-img[src$="overview/car.png"] { max-height: 62mm; }
+/* the title page: with the lid on and off, side by side */
+.front p:has(> img[src$="overview/car.png"]) { display: flex; align-items: center; gap: 3mm; }
+.front p > img[src$="overview/car.png"], .front p > img[src$="images/open.png"] { flex: 1; min-width: 0; max-height: 62mm; object-fit: contain; }
 img[src$="overview/overhead.png"] { max-height: 215mm; }
 @page wide { size: letter landscape; }
 .wide { page: wide; }
@@ -66,3 +72,12 @@ img[src*="wiring/splice_"]:not([src$="splice_steps.png"]) { width: 100%; max-hei
 .parts th, .parts td { padding: 1.2pt 3.5pt; }
 .parts th { background: #e4e8ee; }
 .parts td:last-child, .parts th:last-child { overflow-wrap: break-word; }
+
+/* steps that only just overflow a page (TIGHT in build_guide.py) */
+.tight { font-size: 9pt; line-height: 1.25; }
+.tight li, .tight p, .tight ul, .tight ol { margin-top: 1pt; margin-bottom: 1pt; }
+.tight table { font-size: 8.5pt; }
+.tight img[src$="wiring/mini560_leads.png"], .tight img[src$="wiring/divider_harness.png"] { max-height: 80mm; }
+.tight img[src$="wiring/pi_power.png"] { max-height: 66mm; }
+.tight h3 { font-size: 11pt; margin: 6pt 0 2pt; }
+img[src$="images/controller.png"] { width: 100%; max-height: 105mm; object-fit: contain; }

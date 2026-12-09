@@ -35,7 +35,7 @@ The MPU-6050 keeps it on a straight line while the steering is centred
 (heading hold), and disarms it after a crash or a roll-over. The controller
 rumbles on arm, on warnings and on faults. If the e-paper dashboard
 (software/display/) is plugged into a USB port, it shows the battery, trip and total
-distance, top and average speed and any warning, updated every few seconds.
+distance, top and average speed and any warning, updated about once a second.
 
 Needs: python3-serial, python3-gpiozero, python3-lgpio, python3-evdev,
 python3-smbus and adafruit-circuitpython-vl53l1x. See the
@@ -65,9 +65,9 @@ PIN_XSHUT_FRONT = 24  # [18] front VL53L1X XSHUT
 WHEELS = ["front left", "rear left", "front right", "rear right"]   # Pico order
 WHEEL_D = 0.066        # m, over the tread
 COUNTS_PER_REV = 211   # encoder counts per wheel turn: 2 x 11 pulses x 9.6 gearbox. Check with --sensors
-FULL_CPS = 1725     # counts/s at full power on 12 V with the wheels in the air; --test measures it
-MOTOR_INVERT = "0101"  # FL RL FR RR: 1 = this motor runs backwards on positive power; --test finds these
-ENCODER_FLIP = "0100"  # FL RL FR RR: 1 = this encoder counts backwards when its wheel rolls forward
+FULL_CPS = 2367     # counts/s at full power on 12 V with the wheels in the air; --test measures it
+MOTOR_INVERT = "1000"  # FL RL FR RR: 1 = this motor runs backwards on positive power; --test finds these
+ENCODER_FLIP = "1000"  # FL RL FR RR: 1 = this encoder counts backwards when its wheel rolls forward
 KP = 1.5               # wheel speed loop on the Pico: power per unit of speed error...
 KI = 8.0               # ...and how fast the error is integrated away, per second
 
@@ -100,7 +100,7 @@ BATT_LIMP_V = 3.4      # per cell: top speed held at the lowest limit
 BATT_EMPTY_V = 3.3     # per cell: motors off after 10 s below it, Pi shuts down after 30 s
 HOLD_B_S = 3           # hold B this long to shut the Pi down
 
-DASH_PERIOD_S = 2.0    # e-paper dashboard: one stats line this often (it redraws at most every 5 s)
+DASH_PERIOD_S = 1.0    # e-paper dashboard: one stats line this often (it redraws at most once a second)
 MOVING_MPS = 0.05      # faster than this counts as moving, for the average speed
 ODO_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".odometer")   # total distance, m
 # resting LiPo volts per cell -> percent (under load it reads lower)
@@ -561,7 +561,7 @@ def sensors_cmd(base, tof, imu):
         imu.calibrate()
         print("Turn the car left by hand: heading should go up.")
     print("Turn a wheel by hand exactly 10 times: its count should change by 10 x COUNTS_PER_REV.")
-    heading, last, next_print = 0.0, time.monotonic(), 0.0
+    heading, last, next_print, shown = 0.0, time.monotonic(), 0.0, 0
     while True:
         time.sleep(LOOP_DT)
         now = time.monotonic()
@@ -569,17 +569,21 @@ def sensors_cmd(base, tof, imu):
         out = []
         if base is not None:
             base.stop()
-            out.append(f"{base.volts:.2f} V  wheels " + " ".join(f"{c:+6d}" for c in base.counts))
+            out.append(f"Battery       {base.volts:6.2f} V")
+            out += [f"{name.capitalize():<12}  {c:+6d} counts" for name, c in zip(WHEELS, base.counts)]
         if tof is not None:
             front, rear = tof.read()
-            out.append(f"front {fmt_cm(front)}  rear {fmt_cm(rear)}")
+            out += [f"Front sensor  {fmt_cm(front)}", f"Rear sensor   {fmt_cm(rear)}"]
         if imu is not None:
             ax, ay, az, rate = imu.read()
             heading += rate * dt
-            out.append(f"heading {heading:+6.1f}  accel {ax:+.2f} {ay:+.2f} {az:+.2f} g")
+            out += [f"Heading       {heading:+6.1f} deg", f"Accel (g)     {ax:+.2f} {ay:+.2f} {az:+.2f}"]
         if now >= next_print:
             next_print = now + 0.2
-            print("\r" + "   ".join(out) + "   ", end="", flush=True)
+            if shown:
+                print(f"\033[{shown}F", end="")   # back to the top of the last block
+            print("".join(line + "\033[K\n" for line in out), end="", flush=True)
+            shown = len(out)
 
 
 def fmt_cm(cm):
@@ -880,7 +884,7 @@ def drive_cmd(base, tof, imu, dash=None):
             warn_dash(text)
         top_speed = max(top_speed, abs(base.speed()))
         trip.update(base, dt, now)
-        show(now, "ARMED" if armed else "READY")
+        show(now, "ARMED" if armed else "READY", force=bool(pressed))
 
         if armed and now >= next_status and sys.stdout.isatty():
             next_status = now + 0.5

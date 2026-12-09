@@ -1,6 +1,6 @@
 // Charles's dashboard: CrowPanel ESP32-S3 2.13" e-paper (250 x 122), fed by drive.py over USB.
 //
-// drive.py sends one line every couple of seconds, space-separated key=value pairs:
+// drive.py sends one line every second, and on each button press, space-separated key=value pairs:
 //   D v=11.84 pct=72 trip=123.4 odo=4567.8 max=1.83 avg=0.61 move=362 state=ARMED
 //     mode=arcade top=1.0 front=45 rear=-1 temp=52 warn=battery_low
 // (rear=-1: no reading; warn=-: clear the warning; underscores print as spaces). A key that's
@@ -19,8 +19,8 @@
 extern uint8_t ImageBW[ALLSCREEN_BYTES];
 
 #define SCREEN_POWER 7          // e-paper supply switch on this board
-#define MIN_REDRAW_MS 5000      // e-paper: at most one partial refresh per 5 s
-#define FULL_EVERY 30           // a full (flashing) refresh after this many partial ones, to clear ghosting
+#define MIN_REDRAW_MS 1000      // e-paper: at most one partial refresh per second
+#define FULL_EVERY 60           // a full (flashing) refresh after this many partial ones, to clear ghosting
 #define STALE_MS 15000          // no line for this long: show NO DATA
 #define FLASH_EVERY_UPDATE 0    // 1: use Elecrow's own update sequence (flashes white each time)
 
@@ -121,6 +121,9 @@ static void compose(bool stale, char *summary, size_t n) {
   EPD_DrawLine(0, 78, 249, 78, BLACK);
   snprintf(e, sizeof e, "MAX %.2f AVG %.2f m/s", st.vmax, st.vavg);
   text(0, 82, e, 16);
+  char lim[16];                             // the top speed set with LB / RB
+  snprintf(lim, sizeof lim, "SET %.1f", st.top);
+  text_right(249, 82, lim, 16);
 
   // bottom row: warning, or time moving, distances and Pi temperature
   char f[64];
@@ -135,7 +138,7 @@ static void compose(bool stale, char *summary, size_t n) {
     snprintf(f, sizeof f, "%d:%02d %s %s PI %dC", st.move / 60, st.move % 60, fr, rr, st.temp);
     text(0, 104, f, 16);
   }
-  snprintf(summary, n, "%s|%s|%s|%s|%s|%s|%s|%s|%s", a, b, state, c, d, st.mode, e, f, stale ? "S" : "");
+  snprintf(summary, n, "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s", a, b, state, c, d, st.mode, e, lim, f, stale ? "S" : "");
 }
 
 // Back to the start of the controller's RAM before each whole-screen write
@@ -193,6 +196,7 @@ static void redraw(bool force_full) {
 }
 
 void setup() {
+  Serial.setRxBufferSize(1024);   // hold the lines that arrive during a refresh
   Serial.begin(115200);
   pinMode(SCREEN_POWER, OUTPUT);
   digitalWrite(SCREEN_POWER, HIGH);

@@ -128,11 +128,11 @@ XSHUT_COL = {"front": (235, 235, 235), "rear": (40, 170, 200)}
 
 # Pico pins used: pin -> (name, what)
 PICO_USE = {
-    1: ("GP0", "FR B"), 2: ("GP1", "FR A"),
-    6: ("GP4", "F M1A"), 7: ("GP5", "F M1B"), 8: ("GND", "F GND"), 9: ("GP6", "F M2A"), 10: ("GP7", "F M2B"),
-    14: ("GP10", "FL A"), 15: ("GP11", "FL B"), 19: ("GP14", "RL B"), 20: ("GP15", "RL A"),
-    21: ("GP16", "R M1A"), 22: ("GP17", "R M1B"), 23: ("GND", "R GND"), 24: ("GP18", "R M2A"), 25: ("GP19", "R M2B"),
-    28: ("GND", "10k"), 31: ("GP26", "47k"), 32: ("GP27", "RR A"), 34: ("GP28", "RR B"), 36: ("3V3", "enc VCC"),
+    1: ("GP0", "FL B"), 2: ("GP1", "FL A"),
+    6: ("GP4", "R M1A"), 7: ("GP5", "R M1B"), 8: ("GND", "R GND"), 9: ("GP6", "R M2A"), 10: ("GP7", "R M2B"),
+    11: ("GP8", "F M2B"), 14: ("GP10", "RL A"), 15: ("GP11", "RL B"), 19: ("GP14", "RR B"), 20: ("GP15", "RR A"),
+    21: ("GP16", "F M1A"), 22: ("GP17", "F M1B"), 23: ("GND", "F GND"), 24: ("GP18", "F M2A"),
+    28: ("GND", "10k"), 31: ("GP26", "47k"), 32: ("GP27", "FR A"), 34: ("GP28", "FR B"), 36: ("3V3", "enc VCC"),
     13: ("GND", "front enc GND"), 38: ("GND", "rear enc GND"),
 }
 
@@ -206,10 +206,10 @@ def wires():
 
     # 5 encoder A / B to the Pico
     routes = {   # motor: [(wire, pico pin, lane x, turn y)]
-        "FL": [("A", 14, 251, 242), ("B", 15, 248, 239)],
-        "RL": [("A", 20, 246, 232), ("B", 19, 243, 235)],
-        "FR": [("A", 2, 359, 242), ("B", 1, 362, 239)],
-        "RR": [("A", 32, 364, 176), ("B", 34, 367, 180)],
+        "FL": [("A", 2, 251, 242), ("B", 1, 248, 239)],
+        "RL": [("A", 14, 246, 235), ("B", 15, 243, 232)],
+        "FR": [("A", 32, 359, 176), ("B", 34, 362, 180)],
+        "RR": [("A", 20, 364, 245), ("B", 19, 367, 252)],
     }
     for m, rs in routes.items():
         for wire, pn, lx, ty in rs:
@@ -218,7 +218,8 @@ def wires():
             gp = PICO_USE[pn][0]
             w.append(Wire("enc_sig", ENC_COL[wire], THIN, [(x0, y0), (lx, y0), (lx, ty), (px, ty), (px, py)], "pin",
                           f"{MOTOR_NAME[m]} motor, {'yellow' if wire == 'A' else 'green'} ({wire})", f"Pico {gp} [{pn}]",
-                          "in the motor's cable"))
+                          "in the motor's cable",
+                          mark={("FL", "B"): (332, 239), ("RL", "B"): (243, 190)}.get((m, wire))))
 
     # 6 encoder power: GND spliced in front and rear pairs, VCC all four into one splice on 3V3(OUT)
     fg, rg = G_SPLICE["front"][0], G_SPLICE["rear"][0]
@@ -247,16 +248,27 @@ def wires():
     w.append(Wire("enc_sig", ENC_COL["VCC"], THIN, [T["P36"], sv], "pin_joint_end",
                   "3V3 splice", "Pico 3V3(OUT) [36]", "half a female-female jumper"))
 
-    # 7 driver control: Pico rows straight to the driver headers
-    for b, pins, ys in [("F", [6, 7, 8, 9, 10], 1), ("R", [21, 22, 23, 24, 25], -1)]:
+    # 7 driver control: each driver's header to the Pico. The front driver's pins are on the Pico's
+    # rear-side row and the rear driver's on its front-side row, so both sets pass round an end of it
+    for b, pins in [("F", [21, 22, 23, 24, 11]), ("R", [6, 7, 8, 9, 10])]:
         names = ["M1A", "M1B", "GND", "M2A", "M2B"]
         for k, (pn, name) in enumerate(zip(pins, names)):
             px, py = T[f"P{pn}"]
             hx, hy = T[f"{b}.h{name}"]
-            mid = py + ys * (85 if ys > 0 else 95) + ys * (k if ys > 0 else 4 - k) * 2
-            w.append(Wire("control", SIG[k], SIGNAL, [(px, py), (px, mid), (hx, mid), (hx, hy)], "pin2",
+            mark = None                   # numbers staggered so those on neighbouring wires don't overlap
+            if b == "F" and pn <= 20:     # already on the side facing the front driver
+                path = [(px, py), (px, 285), (hx, 285), (hx, hy)]
+            elif b == "F":                # under the Pico, up past its left end
+                low, side, high = 188 - 2.5 * k, 239 - 2.5 * k, 292 - 2.5 * k
+                path = [(px, py), (px, low), (side, low), (side, high), (hx, high), (hx, hy)]
+                mark = (side, 250 - 8 * k)
+            else:                         # over the Pico, down past its right end
+                high, side, low = 256 + 2.5 * k, 374 + 2.5 * k, 84 + 2.5 * k
+                path = [(px, py), (px, high), (side, high), (side, low), (hx, low), (hx, hy)]
+                mark = (side, 200 - 8 * k)
+            w.append(Wire("control", SIG[k], SIGNAL, path, "pin2",
                           f"Pico {PICO_USE[pn][0]} [{pn}]", f"{'front' if b == 'F' else 'rear'} MDD3A header {name}",
-                          "female-female jumper", key=f"ctl_{b}_{name}"))
+                          "female-female jumper", key=f"ctl_{b}_{name}", mark=mark))
 
     # 8 battery divider, below the busy band under the Pico: GP26 -> junction; 10k to GND [28];
     # 47k down to the + run along the bottom
@@ -314,7 +326,7 @@ def wires():
     # 13 e-paper dashboard: USB-C to one of the Pi's blue USB 3 ports
     dx, dy = DISP[0] - 32.2, DISP[1]
     w.append(Wire("display", USB_COL, USB_G, [(dx, dy), (dx, 10.8), (665, 10.8), (665, PI[1] + 27), (PI[0] + 88, PI[1] + 27)],
-                  "usbc", "dashboard USB-C (on its lower long edge)", "Pi USB 3 port (blue)", "USB-C to USB-A cable, about 30 cm"))
+                  "usbc", "dashboard USB-C (on its lower long edge)", "Pi USB 3 port (blue)", "USB-C to USB-A cable, about 30 cm, with a magnetic adapter at the display"))
     w[-1].extra = [(DISP[0] - 66, DISP[1] + 42), (W, PI[1] + 40)]   # keep the board and the USB label in its step picture
     return w
 
@@ -698,7 +710,7 @@ def draw(base, step=None, hide=()):
         small((294, 384.5), "M2 front left", "ra", 2.6)
         bold((312, 47), "MDD3A rear", "la", 3.4), small((312, 42.5), "M1 rear left, M2 rear right", "la", 2.6)
     if on("pico"):
-        bold((236, 268), "Raspberry Pi Pico", "ra", 3.4), small((236, 263.5), "drawn at twice its size", "ra", 2.6)
+        bold((227, 268), "Raspberry Pi Pico", "ra", 3.4), small((227, 263.5), "drawn at twice its size", "ra", 2.6)
     if on("buck"):
         bold((520, 424), "Mini560", size=3.4), small((520, 419.5), "5 V regulator for the Pi", size=2.6)
     if on("motors"):
@@ -780,8 +792,9 @@ def legend_and_notes(im):
         "9  STEMMA QT: Pi to IMU 150 mm socket cable,",
         "    IMU to front ToF 100 mm, front to rear",
         "    ToF 400-500 mm. Solder the XSHUT wires.",
-        "10 E-paper dashboard: one USB cable,",
-        "    its USB-C to a blue USB 3 port on the Pi.",
+        "10 E-paper dashboard: one USB cable to a",
+        "    blue USB 3 port on the Pi, with a USB-C",
+        "    magnetic adapter at the display.",
     ]
     for i, s_ in enumerate(notes):
         text(d, (8, yy - 18 - i * 5.3), s_, 4.2 if i == 0 else 2.9, i == 0,
