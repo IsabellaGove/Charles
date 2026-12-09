@@ -95,6 +95,11 @@ def quadrature():
 
 MASK = 0xFFFFFFFF
 
+# assembled once: handing exec() text makes it assemble on every call, too slow for the loop
+READ_X = rp2.asm_pio_encode("in_(x, 32)", 0)
+READ_Y = rp2.asm_pio_encode("in_(y, 32)", 0)
+PUSH = rp2.asm_pio_encode("push()", 0)
+
 
 class Encoder:
     def __init__(self, sm_id, pin_a, pin_b):
@@ -103,14 +108,14 @@ class Encoder:
         self.sm = rp2.StateMachine(sm_id, quadrature, in_base=a, jmp_pin=b)
         self.sm.active(1)
 
-    def _reg(self, name):
-        self.sm.exec("in_(%s, 32)" % name)
-        self.sm.exec("push()")
+    def _reg(self, read):
+        self.sm.exec(read)
+        self.sm.exec(PUSH)
         return self.sm.get()
 
     def count(self):
-        fwd = (-self._reg("x")) & MASK
-        back = (-self._reg("y")) & MASK
+        fwd = (-self._reg(READ_X)) & MASK
+        back = (-self._reg(READ_Y)) & MASK
         return fwd - back
 
 
@@ -156,6 +161,8 @@ class Controller:
         self.total = [0] * WHEELS
         self.history = [[0] * (SPEED_WINDOW + 1) for _ in range(WHEELS)]
         self.speed = [0.0] * WHEELS
+        now_us = time.ticks_us()    # when each history entry was taken
+        self.times = [time.ticks_add(now_us, (k - SPEED_WINDOW) * LOOP_MS * 1000) for k in range(SPEED_WINDOW + 1)]
         self.speed_hist = [[0.0] * (SPEED_WINDOW + 1) for _ in range(WHEELS)]
         self.stall_ms = [0] * WHEELS
         self.reversed_ms = [0] * WHEELS
@@ -222,12 +229,17 @@ class Controller:
         volts = self.battery()
         full_now = self.full_cps * max(6.0, min(13.0, volts)) / 12.0
         counts = self.counts()
+        self.times.pop(0)
+        self.times.append(time.ticks_us())
+        # real times, not LOOP_MS: a late loop must not read as a fast wheel
+        dt = time.ticks_diff(self.times[-1], self.times[-2]) / 1000000
+        window = time.ticks_diff(self.times[-1], self.times[0]) / 1000000
         ms = int(dt * 1000)
         for i in range(WHEELS):
             h = self.history[i]
             h.pop(0)
             h.append(counts[i])
-            self.speed[i] = (h[-1] - h[0]) / (dt * SPEED_WINDOW)
+            self.speed[i] = (h[-1] - h[0]) / window
             sh = self.speed_hist[i]
             sh.pop(0)
             sh.append(self.speed[i])
