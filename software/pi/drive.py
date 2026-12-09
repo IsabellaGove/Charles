@@ -561,7 +561,7 @@ def sensors_cmd(base, tof, imu):
         imu.calibrate()
         print("Turn the car left by hand: heading should go up.")
     print("Turn a wheel by hand exactly 10 times: its count should change by 10 x COUNTS_PER_REV.")
-    heading, last, next_print = 0.0, time.monotonic(), 0.0
+    heading, last, next_print, shown = 0.0, time.monotonic(), 0.0, 0
     while True:
         time.sleep(LOOP_DT)
         now = time.monotonic()
@@ -569,17 +569,21 @@ def sensors_cmd(base, tof, imu):
         out = []
         if base is not None:
             base.stop()
-            out.append(f"{base.volts:.2f} V  wheels " + " ".join(f"{c:+6d}" for c in base.counts))
+            out.append(f"Battery       {base.volts:6.2f} V")
+            out += [f"{name.capitalize():<12}  {c:+6d} counts" for name, c in zip(WHEELS, base.counts)]
         if tof is not None:
             front, rear = tof.read()
-            out.append(f"front {fmt_cm(front)}  rear {fmt_cm(rear)}")
+            out += [f"Front sensor  {fmt_cm(front)}", f"Rear sensor   {fmt_cm(rear)}"]
         if imu is not None:
             ax, ay, az, rate = imu.read()
             heading += rate * dt
-            out.append(f"heading {heading:+6.1f}  accel {ax:+.2f} {ay:+.2f} {az:+.2f} g")
+            out += [f"Heading       {heading:+6.1f} deg", f"Accel (g)     {ax:+.2f} {ay:+.2f} {az:+.2f}"]
         if now >= next_print:
             next_print = now + 0.2
-            print("\r" + "   ".join(out) + "   ", end="", flush=True)
+            if shown:
+                print(f"\033[{shown}F", end="")   # back to the top of the last block
+            print("".join(line + "\033[K\n" for line in out), end="", flush=True)
+            shown = len(out)
 
 
 def fmt_cm(cm):
