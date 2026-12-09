@@ -37,16 +37,17 @@ VERSION = 1
 
 # MDD3A inputs, (A, B) per motor. Front board: M1 = front right, M2 = front left.
 # Rear board: M1 = rear left, M2 = rear right.
-MOTOR_PINS = [(6, 7),       # FL: front MDD3A M2A [9], M2B [10]
-              (16, 17),     # RL: rear MDD3A M1A [21], M1B [22]
-              (4, 5),       # FR: front MDD3A M1A [6], M1B [7]
-              (18, 19)]     # RR: rear MDD3A M2A [24], M2B [25]
-# GND [8] -> front MDD3A GND, GND [23] -> rear MDD3A GND
+# Front M2B is on GP8 [11] because GP19 [25] gave no signal on our Pico, even with a new jumper.
+MOTOR_PINS = [(18, 8),      # FL: front MDD3A M2A [24], M2B [11]
+              (4, 5),       # RL: rear MDD3A M1A [6], M1B [7]
+              (16, 17),     # FR: front MDD3A M1A [21], M1B [22]
+              (6, 7)]       # RR: rear MDD3A M2A [9], M2B [10]
+# GND [23] -> front MDD3A GND, GND [8] -> rear MDD3A GND
 # Encoder (A, B) per motor. Encoder GND: front pair spliced to GND [13], rear pair to GND [38]; VCC all spliced to 3V3(OUT) [36]
-ENCODER_PINS = [(10, 11),   # FL [14, 15]
-                (15, 14),   # RL [20, 19]
-                (1, 0),     # FR [2, 1]
-                (27, 28)]   # RR [32, 34]
+ENCODER_PINS = [(1, 0),     # FL [2, 1]
+                (10, 11),   # RL [14, 15]
+                (27, 28),   # FR [32, 34]
+                (15, 14)]   # RR [20, 19]
 BATTERY_ADC = 26            # [31] via 47k from battery + (after the switch), 10k to GND [28]
 BATTERY_DIVIDER = (47 + 10) / 10
 

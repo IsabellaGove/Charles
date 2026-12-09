@@ -65,9 +65,9 @@ PIN_XSHUT_FRONT = 24  # [18] front VL53L1X XSHUT
 WHEELS = ["front left", "rear left", "front right", "rear right"]   # Pico order
 WHEEL_D = 0.066        # m, over the tread
 COUNTS_PER_REV = 211   # encoder counts per wheel turn: 2 x 11 pulses x 9.6 gearbox. Check with --sensors
-FULL_CPS = 1725     # counts/s at full power on 12 V with the wheels in the air; --test measures it
-MOTOR_INVERT = "0101"  # FL RL FR RR: 1 = this motor runs backwards on positive power; --test finds these
-ENCODER_FLIP = "0100"  # FL RL FR RR: 1 = this encoder counts backwards when its wheel rolls forward
+FULL_CPS = 2367     # counts/s at full power on 12 V with the wheels in the air; --test measures it
+MOTOR_INVERT = "1000"  # FL RL FR RR: 1 = this motor runs backwards on positive power; --test finds these
+ENCODER_FLIP = "1000"  # FL RL FR RR: 1 = this encoder counts backwards when its wheel rolls forward
 KP = 1.5               # wheel speed loop on the Pico: power per unit of speed error...
 KI = 8.0               # ...and how fast the error is integrated away, per second
 

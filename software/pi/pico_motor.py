@@ -1,9 +1,9 @@
 """Drive one motor channel at 40% until Ctrl+C, printing the Pico's replies.
 
-    python3 pico_motor.py 0     front-left channel  (front MDD3A M2, GP6/GP7)
-    python3 pico_motor.py 1     rear-left channel   (rear MDD3A M1, GP16/GP17)
-    python3 pico_motor.py 2     front-right channel (front MDD3A M1, GP4/GP5)
-    python3 pico_motor.py 3     rear-right channel  (rear MDD3A M2, GP18/GP19)
+    python3 pico_motor.py 0     front-left channel  (front MDD3A M2, GP18/GP8)
+    python3 pico_motor.py 1     rear-left channel   (rear MDD3A M1, GP4/GP5)
+    python3 pico_motor.py 2     front-right channel (front MDD3A M1, GP16/GP17)
+    python3 pico_motor.py 3     rear-right channel  (rear MDD3A M2, GP6/GP7)
 
 An optional second number sets the power in thousandths (default 400 = 40%):
     python3 pico_motor.py 2 1000   channel 2 at full power
